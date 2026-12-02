@@ -23,6 +23,7 @@ import {
 import type { Account, CreditCard, PaymentMethod, Transaction } from '../api/types';
 import { adjustmentLabel, periodLabel, RecurrenceValuesRow } from './RecurrenceValuesRow';
 import { CategoryDatalist, useCategorySuggestions } from './useCategorySuggestions';
+import { catalogKey, subcategoriesOf } from '../api/catalog';
 import { DateField, Field, Notice, RowForm, SelectField, TableBox, TextAction } from '../ui';
 import { todayIso } from '../appDate';
 
@@ -91,6 +92,9 @@ export function RecurrencesView({
   const [creditCardId, setCreditCardId] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState('');
+  // CAD-8 (ADR-0030): subcategoria e para quem, opcionais.
+  const [subcategory, setSubcategory] = useState('');
+  const [personId, setPersonId] = useState('');
   const [amount, setAmount] = useState('');
   const [frequency, setFrequency] = useState<Frequency>('Monthly');
   const [startsOn, setStartsOn] = useState(today());
@@ -107,7 +111,9 @@ export function RecurrencesView({
 
   const [launch, setLaunch] = useState<LaunchDraft | null>(null);
   const [fromTransaction, setFromTransaction] = useState<Transaction | null>(null);
-  const { categories, remember } = useCategorySuggestions();
+  const { categories, remember, catalog, people, reloadCatalog } = useCategorySuggestions();
+  const subcategoryOptions = useMemo(() => subcategoriesOf(catalog, category), [catalog, category]);
+  const personName = (id: string | null | undefined) => people.find((p) => p.id === id)?.name;
 
   const requiresCard = useMemo(
     () => paymentMethods.find((m) => m.code === paymentMethod)?.requiresCard ?? false,
@@ -158,6 +164,8 @@ export function RecurrencesView({
     setCreditCardId(template.creditCardId ?? '');
     setDescription(template.description);
     setCategory(template.category);
+    setSubcategory(template.subcategory ?? '');
+    setPersonId(template.personId ?? '');
     setAmount(String(template.amount));
     setFrequency('Monthly');
     setStartsOn(template.occurredOn);
@@ -182,6 +190,8 @@ export function RecurrencesView({
     setCreditCardId('');
     setDescription('');
     setCategory('');
+    setSubcategory('');
+    setPersonId('');
     setAmount('');
     setFrequency('Monthly');
     setStartsOn(today());
@@ -202,6 +212,8 @@ export function RecurrencesView({
     setCreditCardId(r.creditCardId ?? '');
     setDescription(r.description);
     setCategory(r.category);
+    setSubcategory(r.subcategory ?? '');
+    setPersonId(r.personId ?? '');
     setAmount(String(r.amount));
     setFrequency(r.frequency);
     setStartsOn(r.startsOn);
@@ -233,6 +245,8 @@ export function RecurrencesView({
       startsOn,
       endsOn: endsOn || undefined,
       notes: notes.trim() || undefined,
+      subcategory: subcategory.trim() || undefined,
+      personId: personId || undefined,
       fromTransactionId: !editing && fromTransaction ? fromTransaction.id : undefined,
       // RJT-5: o PUT leva o reajuste inteiro; sem ele, a regra fica sem reajuste.
       adjustment: adjKind
@@ -252,6 +266,7 @@ export function RecurrencesView({
         await recurrencesApi.create(input);
       }
       remember(category);
+      if (subcategory.trim() || !categories.some((c) => catalogKey(c) === catalogKey(category))) void reloadCatalog();
       resetForm();
       await loadRules();
     } catch (err) {
@@ -520,6 +535,24 @@ export function RecurrencesView({
             />
             <CategoryDatalist id="rec-category-suggestions" categories={categories} />
             <Field
+              dataCy="rec-subcategory"
+              label="Subcategoria (opcional)"
+              value={subcategory}
+              onChange={setSubcategory}
+              slotProps={{ htmlInput: { list: 'rec-subcategory-suggestions', autoComplete: 'off', maxLength: 60 } }}
+            />
+            <CategoryDatalist id="rec-subcategory-suggestions" categories={subcategoryOptions} />
+            <SelectField dataCy="rec-person" label="Para quem (opcional)" value={personId} onChange={setPersonId}>
+              <option value="">—</option>
+              {people
+                .filter((p) => !p.archived || p.id === personId)
+                .map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+            </SelectField>
+            <Field
               dataCy="rec-amount"
               label="Valor estimado"
               type="number"
@@ -662,7 +695,11 @@ export function RecurrencesView({
                     <TableRow data-cy="rec-row" data-type={r.type} sx={{ verticalAlign: 'top' }}>
                       <TableCell>
                         {r.description}
-                        <Sub>{r.category}</Sub>
+                        <Sub>
+                          {r.category}
+                          {r.subcategory && ` › ${r.subcategory}`}
+                          {personName(r.personId) && ` · para ${personName(r.personId)}`}
+                        </Sub>
                       </TableCell>
                       <TableCell>
                         {scheduleLabel(r)}

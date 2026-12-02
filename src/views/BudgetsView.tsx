@@ -266,7 +266,7 @@ function BudgetRow({ budget, onChanged }: { budget: Budget; onChanged: (b: Budge
 
   return (
     <>
-      <TableRow data-cy="budget-row" data-category={budget.category} sx={{ opacity: closed ? 0.5 : 1 }}>
+      <TableRow data-cy="budget-row" data-category={budget.category} sx={closed ? { '& > td': { color: 'text.secondary' } } : undefined}>
         <TableCell>{budget.category}</TableCell>
         <TableCell align="right" data-cy="budget-row-amount">
           {money(budget.amount, budget.currency)}

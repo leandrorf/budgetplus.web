@@ -14,6 +14,9 @@ interface CreateTransactionInput {
   notes?: string;
   /** INV-5: 1 a 24, só no cartão de crédito. */
   installments?: number;
+  /** CAD-4: subcategoria (nome) e para quem (pessoa), opcionais. */
+  subcategory?: string;
+  personId?: string;
 }
 
 interface TransactionFilters {

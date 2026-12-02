@@ -62,4 +62,7 @@ export interface Transaction {
   /** REC-3: regra de recorrência de onde o lançamento veio, e o período que ele fechou. */
   recurrenceId?: string | null;
   recurrencePeriod?: string | null;
+  /** CAD-4 (ADR-0030): subcategoria (nome) e para quem (pessoa do cadastro), opcionais. */
+  subcategory?: string | null;
+  personId?: string | null;
 }

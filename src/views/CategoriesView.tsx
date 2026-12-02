@@ -22,6 +22,7 @@ import type { Account, PaymentMethod } from '../api/types';
 import { Field, Notice, SelectField, TableBox, TextAction } from '../ui';
 import { CategoryDatalist, useCategorySuggestions } from './useCategorySuggestions';
 import { CategoriesInUse } from './CategoriesInUse';
+import { CategoryCatalog } from './CategoryCatalog';
 
 const FORM_SX = {
   display: 'flex',
@@ -287,6 +288,7 @@ export function CategoriesView() {
         </TableBox>
       )}
 
+      <CategoryCatalog />
       <CategoriesInUse />
     </section>
   );

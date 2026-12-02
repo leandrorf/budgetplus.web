@@ -7,8 +7,9 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { ApiError } from '../api/client';
 import { goalsApi, type MonthlyGoalScopeStatus, type MonthlyGoalSituation, type MonthlyGoalStatus } from '../api/goals';
-import { reportsApi, type ReportSummary, type TotalByKey } from '../api/reports';
-import { DateField, Notice, Stat, StatRow, StatusChip, type StatusTone } from '../ui';
+import { catalogApi, type Person } from '../api/catalog';
+import { reportsApi, type ReportSummary, type SubcategoryTotal, type TotalByKey } from '../api/reports';
+import { DateField, Notice, SelectField, Stat, StatRow, StatusChip, type StatusTone } from '../ui';
 import { currentMonth } from '../appDate';
 
 const SCOPE_LABEL: Record<string, string> = {
@@ -32,6 +33,9 @@ export function SummaryView({ onOpenGoals }: { onOpenGoals?: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
+  // CAD-8 (ADR-0030): filtro e quebra por pessoa do "para quem".
+  const [personId, setPersonId] = useState('');
+  const [people, setPeople] = useState<Person[]>([]);
 
   async function load() {
     setLoading(true);
@@ -39,7 +43,7 @@ export function SummaryView({ onOpenGoals }: { onOpenGoals?: () => void }) {
     try {
       const month = currentMonth();
       const [loaded, status] = await Promise.all([
-        reportsApi.summary({ from: from || undefined, to: to || undefined }),
+        reportsApi.summary({ from: from || undefined, to: to || undefined, personId: personId || undefined }),
         goalsApi.status(month).catch(() => null),
       ]);
       setSummary(loaded);
@@ -53,8 +57,14 @@ export function SummaryView({ onOpenGoals }: { onOpenGoals?: () => void }) {
 
   useEffect(() => {
     void load();
+    catalogApi
+      .get()
+      .then((c) => setPeople(c.people))
+      .catch(() => undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const personLabel = (id: string | null) => (id ? (people.find((p) => p.id === id)?.name ?? 'Pessoa removida') : 'Sem pessoa');
 
   const money = (value: number, currency: string) =>
     value.toLocaleString('pt-BR', { style: 'currency', currency: currency || 'BRL' });
@@ -68,6 +78,16 @@ export function SummaryView({ onOpenGoals }: { onOpenGoals?: () => void }) {
       <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'center', mb: 2 }}>
         <DateField label="De" value={from} onChange={setFrom} sx={{ width: 170 }} />
         <DateField label="Até" value={to} onChange={setTo} sx={{ width: 170 }} />
+        {people.length > 0 && (
+          <SelectField dataCy="summary-person" label="Para quem" value={personId} onChange={setPersonId} sx={{ width: 200 }}>
+            <option value="">Todos</option>
+            {people.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </SelectField>
+        )}
         <Button variant="contained" onClick={() => void load()} data-cy="summary-apply">
           Aplicar
         </Button>
@@ -106,7 +126,14 @@ export function SummaryView({ onOpenGoals }: { onOpenGoals?: () => void }) {
           )}
 
           <Grid container spacing={1.5}>
-            <Breakdown title="Por categoria" items={summary.byCategory} currency={summary.currency} money={money} cy="by-category" />
+            <Breakdown
+              title="Por categoria"
+              items={summary.byCategory}
+              subcategories={summary.bySubcategory}
+              currency={summary.currency}
+              money={money}
+              cy="by-category"
+            />
             <Breakdown
               title="Por escopo (PF/PJ)"
               items={summary.byScope.map((s) => ({ key: SCOPE_LABEL[s.key] ?? s.key, total: s.total }))}
@@ -115,6 +142,15 @@ export function SummaryView({ onOpenGoals }: { onOpenGoals?: () => void }) {
               cy="by-scope"
             />
             <Breakdown title="Por meio de pagamento" items={summary.byPaymentMethod} currency={summary.currency} money={money} cy="by-payment-method" />
+            {(summary.byPerson ?? []).some((p) => p.personId) && (
+              <Breakdown
+                title="Por pessoa"
+                items={(summary.byPerson ?? []).map((p) => ({ key: personLabel(p.personId), total: p.total }))}
+                currency={summary.currency}
+                money={money}
+                cy="by-person"
+              />
+            )}
           </Grid>
 
           {summary.scopeTransfers.length > 0 && (
@@ -145,16 +181,23 @@ export function SummaryView({ onOpenGoals }: { onOpenGoals?: () => void }) {
 function Breakdown({
   title,
   items,
+  subcategories,
   currency,
   money,
   cy,
 }: {
   title: string;
   items: TotalByKey[];
+  /** CAD-8: as subcategorias de cada item (só quando a categoria tem alguma). */
+  subcategories?: SubcategoryTotal[];
   currency: string;
   money: (v: number, c: string) => string;
   cy?: string;
 }) {
+  const subsOf = (key: string) => {
+    const subs = (subcategories ?? []).filter((s) => s.category === key);
+    return subs.some((s) => s.subcategory) ? subs : [];
+  };
   return (
     <Grid size={{ xs: 12, md: 4 }}>
       <Paper variant="outlined" data-cy={cy} sx={{ p: 2, height: '100%' }}>
@@ -169,11 +212,29 @@ function Breakdown({
               <Box
                 component="li"
                 key={i.key}
-                sx={{ display: 'flex', justifyContent: 'space-between', gap: 2, py: 0.75, fontSize: '0.9rem' }}
+                data-key={i.key}
+                sx={{ display: 'flex', py: 0.75, fontSize: '0.9rem' }}
               >
-                <span>{i.key}</span>
-                <Box component="strong" sx={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
-                  {money(i.total, currency)}
+                <Box sx={{ flex: 1 }}>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
+                    <span>{i.key}</span>
+                    <Box component="strong" sx={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                      {money(i.total, currency)}
+                    </Box>
+                  </Box>
+                  {subsOf(i.key).map((s) => (
+                    <Box
+                      key={s.subcategory ?? ''}
+                      data-cy="by-subcategory"
+                      data-subcategory={s.subcategory ?? ''}
+                      sx={{ display: 'flex', justifyContent: 'space-between', gap: 2, pl: 2, color: 'text.secondary', fontSize: '0.85rem' }}
+                    >
+                      <span>› {s.subcategory ?? 'sem subcategoria'}</span>
+                      <Box component="span" sx={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                        {money(s.total, currency)}
+                      </Box>
+                    </Box>
+                  ))}
                 </Box>
               </Box>
             ))}

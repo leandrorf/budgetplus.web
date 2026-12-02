@@ -31,11 +31,15 @@ export interface HistoryLabels {
   account: (id: string) => string;
   card: (id: string) => string;
   paymentMethod: (code: string) => string;
+  /** CAD-8: nome da pessoa do "para quem" (opcional: sem ele, mostra "pessoa"). */
+  person?: (id: string) => string;
 }
 
 const FIELD_LABELS: Record<string, string> = {
   description: 'Descrição',
   category: 'Categoria',
+  subcategory: 'Subcategoria',
+  personId: 'Para quem',
   amount: 'Valor',
   occurredOn: 'Data',
   type: 'Tipo',
@@ -91,6 +95,8 @@ function valueLabel(field: string, value: string | null, currency: string, label
       return labels.paymentMethod(value);
     case 'creditCardId':
       return labels.card(value);
+    case 'personId':
+      return labels.person?.(value) ?? 'pessoa';
     case 'installments':
       return value === '1' ? 'à vista' : `${value}x`;
     default:
