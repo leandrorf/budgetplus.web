@@ -23,6 +23,13 @@ container gera o `/config.js` com as variáveis abaixo; as que faltarem usam o p
 | `APP_API_BASE_URL` | `http://localhost:8080` | Gateway (as rotas começam em `/api`) |
 | `APP_TIME_ZONE` | `America/Sao_Paulo` | Fuso do "hoje" e do "mês atual", o mesmo dos serviços |
 
+## Guia de uso
+
+Quem entra pela primeira vez vê no Resumo os **primeiros passos** (conta, saldo, cartão, primeiro gasto,
+recorrências, orçamento), marcados pelo que já existe nos dados. Cada tela tem um **"Como usar esta tela"** que abre
+sozinho na primeira visita, e o botão **Ajuda** da barra o reabre
+([ADR-0002](docs/adr/0002-guia-de-uso-no-app.md)). Os textos ficam em `src/onboarding/helpContent.ts`.
+
 ## Desenvolvimento
 
 Com o stack do budgetplus.api no ar (`docker compose up -d` lá), a SPA local com recarga automática:

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import AppBar from '@mui/material/AppBar';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -31,6 +31,9 @@ import { RecurrencesView } from './views/RecurrencesView';
 import { RemindersBell } from './views/RemindersBell';
 import { TaxView } from './views/TaxView';
 import { remindersApi, type Reminder } from './api/reminders';
+import { GettingStarted } from './onboarding/GettingStarted';
+import { guideStore } from './onboarding/guideStorage';
+import { PageHelp } from './onboarding/PageHelp';
 
 /** NTF-8: token do link de confirmação do e-mail, guardado até o login terminar. */
 const PENDING_EMAIL_TOKEN = 'expense.pendingEmailToken';
@@ -97,22 +100,42 @@ export function App() {
   // RJT-9: regra cujo reajuste pendente o aviso abriu.
   const [adjustTarget, setAdjustTarget] = useState<string | null>(null);
 
+  // GUIA (ADR-0002): o que o usuário já viu do guia fica no navegador, por usuário.
+  const store = useMemo(() => guideStore(user?.sub ?? ''), [user?.sub]);
+  const [helpRequested, setHelpRequested] = useState(false);
+  const [showStart, setShowStart] = useState(false);
+  useEffect(() => setShowStart(!store.startDismissed()), [store]);
+
+  function changeTab(value: Tab) {
+    setHelpRequested(false);
+    setTab(value);
+  }
+
+  /** O botão Ajuda: abre a ajuda da tela; no Resumo, traz de volta os primeiros passos. */
+  function askHelp() {
+    if (tab === 'summary') {
+      store.setStartDismissed(false);
+      setShowStart(true);
+    }
+    setHelpRequested(true);
+  }
+
   /** NTF-3 (ADR-0009, decisão 7): cada aviso leva aonde se resolve. */
   function openReminder(r: Reminder) {
     if ((r.kind === 'InvoiceDue' || r.kind === 'InvoiceOverdue') && r.cardId && r.dueMonth) {
       setInvoiceTarget({ cardId: r.cardId, dueMonth: r.dueMonth });
-      setTab('cards');
+      changeTab('cards');
     } else if (r.kind === 'Budget') {
-      setTab('budgets');
+      changeTab('budgets');
     } else if (r.kind === 'MonthlyGoal' || r.kind === 'SavingsObjective') {
       // MET-9: meta do mês fora ou objetivo atrasado abrem a aba Metas.
-      setTab('goals');
+      changeTab('goals');
     } else if (r.kind === 'RecurrenceAdjustment' && r.recurrenceId) {
       // RJT-9: abre os valores da regra, onde o reajuste e confirmado.
       setAdjustTarget(r.recurrenceId);
-      setTab('recurrences');
+      changeTab('recurrences');
     } else {
-      setTab('recurrences');
+      changeTab('recurrences');
     }
   }
 
@@ -199,7 +222,7 @@ export function App() {
           <Tabs
             component="nav"
             value={tab}
-            onChange={(_, value: Tab) => setTab(value)}
+            onChange={(_, value: Tab) => changeTab(value)}
             variant="scrollable"
             scrollButtons="auto"
             allowScrollButtonsMobile
@@ -215,6 +238,9 @@ export function App() {
             spacing={1.5}
             sx={{ alignItems: 'center', ml: 'auto', order: { xs: 1, md: 2 }, fontSize: '0.8rem', color: 'text.secondary', whiteSpace: 'nowrap' }}
           >
+            <Button data-cy="help" color="inherit" onClick={askHelp} title="Como usar esta tela e os primeiros passos">
+              Ajuda
+            </Button>
             <ThemeToggle />
             <RemindersBell refreshKey={tab} onOpen={openReminder} />
             <Box component="span" data-cy="session-active" title={user?.sub ?? ''} sx={{ display: { xs: 'none', sm: 'inline' } }}>
@@ -249,13 +275,31 @@ export function App() {
             {emailConfirmation.text}
           </Notice>
         )}
-        {tab === 'summary' && <SummaryView onOpenGoals={() => setTab('goals')} />}
+        {tab === 'summary' && showStart && (
+          <GettingStarted
+            store={store}
+            onGo={(t) => changeTab(t)}
+            onDismiss={() => {
+              store.setStartDismissed(true);
+              setShowStart(false);
+            }}
+          />
+        )}
+        <PageHelp
+          key={tab}
+          tab={tab}
+          store={store}
+          forceOpen={helpRequested}
+          onClose={() => setHelpRequested(false)}
+          autoOpen={!(tab === 'summary' && showStart)}
+        />
+        {tab === 'summary' && <SummaryView onOpenGoals={() => changeTab('goals')} />}
         {tab === 'forecast' && <ForecastView />}
         {tab === 'transactions' && (
           <TransactionsView
             onRepeat={(t) => {
               setRepeatFrom(t);
-              setTab('recurrences');
+              changeTab('recurrences');
             }}
             editId={editTarget}
             onEditOpened={() => setEditTarget(null)}
@@ -269,7 +313,7 @@ export function App() {
             onFocusUsed={() => setAdjustTarget(null)}
           />
         )}
-        {tab === 'import' && <ImportView onShowTransactions={() => setTab('transactions')} />}
+        {tab === 'import' && <ImportView onShowTransactions={() => changeTab('transactions')} />}
         {tab === 'categories' && <CategoriesView />}
         {tab === 'budgets' && <BudgetsView />}
         {tab === 'goals' && <GoalsView />}
@@ -280,7 +324,7 @@ export function App() {
             onInvoiceOpened={() => setInvoiceTarget(null)}
             onEditTransaction={(id) => {
               setEditTarget(id);
-              setTab('transactions');
+              changeTab('transactions');
             }}
           />
         )}

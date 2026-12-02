@@ -5,3 +5,7 @@ dist/
 cypress/videos/
 cypress/screenshots/
 cypress/downloads/
+
+# Dependencias do npm e configuracao local (nao versionadas)
+node_modules/
+.env
