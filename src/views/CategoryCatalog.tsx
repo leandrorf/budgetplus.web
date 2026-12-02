@@ -208,7 +208,7 @@ function CategoryRow({
   return (
     <Fragment>
       <TableRow data-cy="catalog-category-row" data-category={category.name}>
-        <TableCell sx={{ opacity: category.archived ? 0.6 : 1 }}>
+        <TableCell sx={{ color: category.archived ? 'text.secondary' : undefined }}>
           {category.name}
           {category.archived && ' (arquivada)'}
         </TableCell>
@@ -294,7 +294,7 @@ function SubcategoryRow({ sub, run }: { sub: CatalogSubcategory; run: Run }) {
 
   return (
     <TableRow data-cy="catalog-subcategory-row" data-subcategory={sub.name}>
-      <TableCell sx={{ opacity: sub.archived ? 0.6 : 1 }}>
+      <TableCell sx={{ color: sub.archived ? 'text.secondary' : undefined }}>
         {editing ? (
           <RowForm dataCy="catalog-subcategory-rename-form" onSubmit={() => void rename()}>
             <Field
@@ -355,7 +355,7 @@ function PersonRow({ person, run }: { person: Person; run: Run }) {
 
   return (
     <TableRow data-cy="catalog-person-row" data-person={person.name}>
-      <TableCell sx={{ opacity: person.archived ? 0.6 : 1 }}>
+      <TableCell sx={{ color: person.archived ? 'text.secondary' : undefined }}>
         {editing ? (
           <RowForm dataCy="catalog-person-rename-form" onSubmit={() => void rename()}>
             <Field

@@ -108,13 +108,18 @@ export function GettingStarted({ store, onGo, onDismiss }: { store: GuideStore; 
               data-cy={`start-step-${s.id}`}
               data-done={isDone}
               data-skipped={isSkipped}
-              sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start', py: 0.75, borderTop: i ? 1 : 0, borderColor: 'divider', opacity: isDone || isSkipped ? 0.6 : 1 }}
+              sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start', py: 0.75, borderTop: i ? 1 : 0, borderColor: 'divider' }}
             >
               <Box aria-hidden sx={{ width: 24, flexShrink: 0, textAlign: 'center', fontWeight: 700, color: isDone ? 'success.main' : 'text.secondary' }}>
                 {isDone ? '✓' : isSkipped ? '–' : i + 1}
               </Box>
               <Box sx={{ flex: 1, minWidth: 0 }}>
-                <Typography variant="body2" sx={{ fontWeight: isNext ? 700 : 500, textDecoration: isDone ? 'line-through' : 'none' }}>
+                <Typography
+                  variant="body2"
+                  // Feito ou pulado fica em cinza (sem opacidade, que derrubava o contraste abaixo de 4.5:1).
+                  color={isDone || isSkipped ? 'text.secondary' : 'text.primary'}
+                  sx={{ fontWeight: isNext ? 700 : 500, textDecoration: isDone ? 'line-through' : 'none' }}
+                >
                   {s.title}
                   {s.optional && <Box component="span" sx={{ fontWeight: 400, color: 'text.secondary' }}> (opcional)</Box>}
                   <Box component="span" sx={{ position: 'absolute', left: -9999 }}>{isDone ? ' — feito' : isSkipped ? ' — pulado' : ''}</Box>
