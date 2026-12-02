@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "e2e": "cypress run",
     "e2e:open": "cypress open",
-    "e2e:reset": "node ../../build/reset-demo-data.mjs --yes",
+    "e2e:reset": "node ../budgetplus.api/build/reset-demo-data.mjs --yes",
     "e2e:clean": "npm run e2e:reset && cypress run"
   },
   "dependencies": {

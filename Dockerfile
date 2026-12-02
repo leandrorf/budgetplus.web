@@ -1,30 +1,22 @@
-# Context: apps/web
 FROM node:22-alpine AS build
 WORKDIR /app
 
-COPY package.json package-lock.json* ./
-RUN npm install
+COPY package.json package-lock.json ./
+# O Cypress (devDependency) nao roda no build da imagem: sem baixar o binario.
+RUN CYPRESS_INSTALL_BINARY=0 npm ci
 
 COPY . .
 
-# Variaveis do cliente OAuth sao embutidas no build (Vite).
-ARG VITE_IDENTITY_AUTHORITY=http://localhost:5080
-ARG VITE_CLIENT_ID=expense-tracking-spa
-ARG VITE_REDIRECT_URI=http://localhost:5173/callback
-ARG VITE_SCOPE="openid profile expenses.read expenses.write offline_access"
-ARG VITE_API_BASE_URL=http://localhost:8080
-# Fuso do "hoje" da SPA: o mesmo APP_TIME_ZONE dos servicos.
-ARG VITE_APP_TIME_ZONE=America/Sao_Paulo
-ENV VITE_IDENTITY_AUTHORITY=$VITE_IDENTITY_AUTHORITY \
-    VITE_CLIENT_ID=$VITE_CLIENT_ID \
-    VITE_REDIRECT_URI=$VITE_REDIRECT_URI \
-    VITE_SCOPE=$VITE_SCOPE \
-    VITE_API_BASE_URL=$VITE_API_BASE_URL \
-    VITE_APP_TIME_ZONE=$VITE_APP_TIME_ZONE
-
+# Sem VITE_* no build (ADR-0001): a configuracao vem do container em tempo de execucao (/config.js), para a mesma
+# imagem servir o ambiente local, o CI e a producao.
 RUN npm run build
 
 FROM nginx:1.27-alpine AS final
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
+COPY docker/40-runtime-config.sh /docker-entrypoint.d/40-runtime-config.sh
+# O entrypoint da imagem oficial so roda os scripts executaveis; o /config.js e reescrito a cada subida.
+RUN chmod +x /docker-entrypoint.d/40-runtime-config.sh \
+    && touch /usr/share/nginx/html/config.js \
+    && chown nginx:nginx /usr/share/nginx/html/config.js
 EXPOSE 80

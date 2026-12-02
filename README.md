@@ -1,0 +1,67 @@
+# budgetplus.web
+
+SPA do BudgetPlus (controle financeiro PF e PJ): React 19 + TypeScript + MUI, servida por nginx. Fala com o backend
+pelo gateway do [budgetplus.api](https://github.com/leandrorf/budgetplus.api) e faz login no provedor
+[lrf.auth.api](https://github.com/leandrorf/lrf.auth.api) (OAuth2 Authorization Code + PKCE, sem biblioteca).
+
+Até 2026-12-02 vivia em `apps/web` do monorepo `expense.tracking` (arquivado); o histórico veio junto.
+
+## Como roda
+
+A imagem `ghcr.io/leandrorf/budgetplus.web:<versão>` é publicada a cada tag `vX.Y.Z` e o `docker-compose.yml` do
+budgetplus.api fixa a versão. A mesma imagem serve o ambiente local, o CI e a produção: a configuração vem do
+container, em tempo de execução ([ADR-0001](docs/adr/0001-configuracao-em-tempo-de-execucao.md)). Ao subir, o
+container gera o `/config.js` com as variáveis abaixo; as que faltarem usam o padrão do stack local.
+
+| Variável | Padrão | O que é |
+|---|---|---|
+| `APP_IDENTITY_AUTHORITY` | `http://localhost:5080` | URL do provedor de identidade |
+| `APP_CLIENT_ID` | `expense-tracking-spa` | Cliente OAuth da SPA no provedor |
+| `APP_REDIRECT_URI` | `http://localhost:5173/callback` | Volta do login (cadastrada no cliente) |
+| `APP_POST_LOGOUT_REDIRECT_URI` | a origem da SPA + `/` | Volta do logout (cadastrada no cliente) |
+| `APP_SCOPE` | `openid profile expenses.read expenses.write offline_access` | Escopos pedidos |
+| `APP_API_BASE_URL` | `http://localhost:8080` | Gateway (as rotas começam em `/api`) |
+| `APP_TIME_ZONE` | `America/Sao_Paulo` | Fuso do "hoje" e do "mês atual", o mesmo dos serviços |
+
+## Desenvolvimento
+
+Com o stack do budgetplus.api no ar (`docker compose up -d` lá), a SPA local com recarga automática:
+
+```bash
+cp .env.example .env     # ajuste se as portas do stack forem outras (VITE_*, só para o npm run dev)
+npm install
+npm run dev              # http://localhost:5173 (pare antes o container web do stack, que usa a mesma porta)
+```
+
+Para testar a imagem desta pasta no stack completo, no budgetplus.api:
+
+```bash
+docker build -t budgetplus.web:local ../budgetplus.web
+BUDGETPLUS_WEB_IMAGE=budgetplus.web:local docker compose up -d web
+```
+
+## Testes EndToEnd (Cypress)
+
+Jornadas reais pela UI: login OAuth2 + PKCE na tela do provedor (outra origem, via `cy.origin`), contas, gastos (Pix e
+cartão), resumo, orçamentos PF e PJ, importação e mais. Exigem o **stack completo no ar** (budgetplus.api):
+
+```bash
+npm install          # instala o Cypress (primeira vez)
+npm run e2e          # headless (cypress run)
+npm run e2e:open     # interativo (cypress open)
+npm run e2e:clean    # zera os dados do usuário demo e roda a suíte inteira
+```
+
+O `e2e:reset`/`e2e:clean` usa o `build/reset-demo-data.mjs` do budgetplus.api, com os dois repositórios clonados lado
+a lado (`../budgetplus.api`). Portas e credenciais padrão (web 5173, identity 5080, usuário demo) estão no
+`cypress.config.ts` e podem ser trocadas por env (`E2E_BASE_URL`, `E2E_IDENTITY_URL`, `E2E_DEMO_EMAIL`,
+`E2E_DEMO_PASSWORD`).
+
+## CI e versões
+
+- **CI** (`ci.yml`, todo push e PR): typecheck, build, `npm audit` das dependências de produção e build da imagem.
+- **E2E** (`e2e.yml`): só sob demanda (Actions → E2E → Run workflow) até o produto ser validado. Sobe o compose do
+  budgetplus.api (a ref escolhida) com a imagem deste commit e roda o Cypress.
+- **Release** (`release.yml`): a tag `vX.Y.Z` publica `ghcr.io/leandrorf/budgetplus.web:X.Y.Z`, sem `latest`. Subir a
+  versão no budgetplus.api é um PR que troca a tag no compose.
+- **Dependabot**: npm e GitHub Actions, semanal.

@@ -1,0 +1,40 @@
+name: CI
+
+# Typecheck, build e auditoria da SPA em todo push e PR. Rapido (~1 min): erro de tipo ou de build aparece sem
+# subir o stack. A imagem tambem e construida, para um Dockerfile quebrado reprovar antes da tag.
+on:
+  push:
+  pull_request:
+
+jobs:
+  web:
+    name: web (typecheck, build & audit)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+
+      # O Cypress (devDependency) baixa o binario no postinstall; aqui ele nao roda.
+      - name: Install
+        run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: '0'
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npx vite build
+
+      # So o que vai para o navegador: vulnerabilidade high/critical em dependencia de producao reprova.
+      - name: Audit (producao)
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Imagem (sem publicar)
+        run: docker build -t budgetplus.web:ci .

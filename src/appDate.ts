@@ -3,9 +3,11 @@
 // um navegador em UTC das 21h a meia-noite de Brasilia) mandaria o dia seguinte e teria a data recusada como
 // futura.
 
+import { appConfig } from './runtimeConfig';
+
 const DEFAULT_TIME_ZONE = 'America/Sao_Paulo';
 
-export const appTimeZone: string = import.meta.env.VITE_APP_TIME_ZONE || DEFAULT_TIME_ZONE;
+export const appTimeZone: string = appConfig.appTimeZone;
 
 const formatter = createFormatter(appTimeZone);
 

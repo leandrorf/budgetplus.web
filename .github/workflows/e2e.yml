@@ -1,0 +1,86 @@
+name: E2E
+
+# Cypress contra o stack completo, so sob demanda (Actions > E2E > Run workflow) ate o produto ser validado. Sobe o
+# docker compose do budgetplus.api (ref escolhida) com a imagem da SPA construida deste commit.
+on:
+  workflow_dispatch:
+    inputs:
+      api_ref:
+        description: Branch, tag ou commit do budgetplus.api
+        default: main
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cypress:
+    name: Cypress E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout (web)
+        uses: actions/checkout@v7
+
+      - name: Checkout (api)
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/budgetplus.api
+          ref: ${{ inputs.api_ref }}
+          path: api
+
+      - name: Imagem da SPA deste commit
+        run: docker build -t budgetplus.web:e2e .
+
+      - name: Subir o stack
+        working-directory: api
+        env:
+          BUDGETPLUS_WEB_IMAGE: budgetplus.web:e2e
+        run: docker compose up -d --build
+
+      - name: Aguardar os servicos ficarem prontos
+        run: |
+          set -euo pipefail
+          wait_for() {
+            for i in $(seq 1 60); do
+              if curl -fsS -o /dev/null "$2"; then echo "$1 OK (tentativa $i)"; return 0; fi
+              sleep 5
+            done
+            echo "::error::$1 nao respondeu a tempo ($2)"; return 1
+          }
+          wait_for identity     http://localhost:5080/.well-known/openid-configuration
+          wait_for accounts     http://localhost:5090/health/ready
+          wait_for transactions http://localhost:5100/health/ready
+          wait_for reporting    http://localhost:5110/health/ready
+          wait_for gateway      http://localhost:8080/health/ready
+          wait_for web          http://localhost:5173
+
+      - name: Cypress run
+        uses: cypress-io/github-action@v7
+        env:
+          # O navegador num fuso longe do app (UTC+14 contra o UTC-3 de America/Sao_Paulo): uma tela ou spec que use o
+          # relogio do navegador em vez do fuso do app falha na maior parte do dia.
+          TZ: Pacific/Kiritimati
+          E2E_APP_TIME_ZONE: America/Sao_Paulo
+          E2E_BASE_URL: http://localhost:5173
+          E2E_IDENTITY_URL: http://localhost:5080
+          E2E_DEMO_EMAIL: demo@expense.local
+          E2E_DEMO_PASSWORD: Password123!
+
+      - name: Publicar screenshots do Cypress (em falha)
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: cypress-screenshots
+          path: cypress/screenshots
+          if-no-files-found: ignore
+
+      - name: Logs do docker compose (em falha)
+        if: failure()
+        working-directory: api
+        run: docker compose logs --no-color
+
+      - name: Derrubar o stack
+        if: always()
+        working-directory: api
+        run: docker compose down -v

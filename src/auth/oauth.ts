@@ -1,3 +1,4 @@
+import { appConfig } from '../runtimeConfig';
 import { createCodeChallengeS256, createCodeVerifier, createState } from './pkce';
 
 // Cliente OAuth2 (Authorization Code + PKCE) implementado sem bibliotecas de terceiros.
@@ -11,12 +12,11 @@ interface AuthConfig {
 }
 
 const authConfig: AuthConfig = {
-  authority: import.meta.env.VITE_IDENTITY_AUTHORITY ?? 'http://localhost:5080',
-  clientId: import.meta.env.VITE_CLIENT_ID ?? 'expense-tracking-spa',
-  redirectUri: import.meta.env.VITE_REDIRECT_URI ?? 'http://localhost:5173/callback',
-  // Precisa ser um dos PostLogoutRedirectUris cadastrados do cliente no provedor.
-  postLogoutRedirectUri: import.meta.env.VITE_POST_LOGOUT_REDIRECT_URI ?? `${window.location.origin}/`,
-  scope: import.meta.env.VITE_SCOPE ?? 'openid profile expenses.read expenses.write offline_access',
+  authority: appConfig.identityAuthority,
+  clientId: appConfig.clientId,
+  redirectUri: appConfig.redirectUri,
+  postLogoutRedirectUri: appConfig.postLogoutRedirectUri,
+  scope: appConfig.scope,
 };
 
 /**

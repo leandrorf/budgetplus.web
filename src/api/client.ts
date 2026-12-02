@@ -1,7 +1,8 @@
 import { getTokens, refresh } from '../auth/oauth';
+import { appConfig } from '../runtimeConfig';
 
 // Base das APIs de recurso — por padrao o gateway (entrada unica sob /api/**).
-const apiBase = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080';
+const apiBase = appConfig.apiBaseUrl;
 
 export class ApiError extends Error {
   constructor(
