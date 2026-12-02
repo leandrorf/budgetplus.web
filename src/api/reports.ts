@@ -16,6 +16,21 @@ export interface ReportSummary {
   byPaymentMethod: TotalByKey[];
   /** TRF-4: transferências entre PF e PJ do período, por escopo; fora dos totais de receita e gasto. */
   scopeTransfers: ScopeTransferTotal[];
+  /** CAD-6 (ADR-0030): gastos de cada categoria por subcategoria (nula = sem subcategoria). */
+  bySubcategory?: SubcategoryTotal[];
+  /** CAD-6: gastos por pessoa do "para quem" (nula = sem pessoa). */
+  byPerson?: PersonTotal[];
+}
+
+export interface SubcategoryTotal {
+  category: string;
+  subcategory: string | null;
+  total: number;
+}
+
+export interface PersonTotal {
+  personId: string | null;
+  total: number;
 }
 
 /** TRF-4: o que um escopo (`Personal`/`Business`) recebeu do outro e enviou ao outro. */
@@ -27,6 +42,8 @@ export interface ScopeTransferTotal {
 
 interface SummaryFilters {
   accountId?: string;
+  /** CAD-6: só os lançamentos desta pessoa. */
+  personId?: string;
   from?: string;
   to?: string;
 }
@@ -35,6 +52,7 @@ export const reportsApi = {
   summary: (filters: SummaryFilters = {}) => {
     const params = new URLSearchParams();
     if (filters.accountId) params.set('accountId', filters.accountId);
+    if (filters.personId) params.set('personId', filters.personId);
     if (filters.from) params.set('from', filters.from);
     if (filters.to) params.set('to', filters.to);
     const query = params.toString();

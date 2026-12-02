@@ -29,7 +29,8 @@ export const HELP: Record<HelpTab, PageHelpContent> = {
     intro: 'O retrato do mês: quanto entrou, quanto saiu e para onde foi o dinheiro, separado em pessoal (PF) e empresa (PJ).',
     steps: [
       'Escolha o período (De e Até) no topo e clique em Aplicar.',
-      'Veja os totais por categoria, por escopo e por meio de pagamento.',
+      'Veja os totais por categoria (com as subcategorias embaixo), por escopo e por meio de pagamento.',
+      'Com pessoas cadastradas em "para quem", filtre o Resumo por pessoa e veja quanto foi para cada uma.',
       'Um lançamento novo aparece aqui alguns segundos depois de salvo; se não aparecer, clique em Aplicar de novo.',
     ],
     tip: 'Recorrências ainda não lançadas não contam aqui: elas aparecem na Previsão.',
@@ -46,7 +47,8 @@ export const HELP: Record<HelpTab, PageHelpContent> = {
     intro: 'Onde você registra cada gasto, receita ou transferência entre suas contas.',
     steps: [
       'Escolha a conta, o tipo (gasto, receita ou transferência) e o meio de pagamento (Pix, cartão de crédito…).',
-      'Dê uma descrição e uma categoria (ex.: Mercado, Transporte). A categoria é livre: o app sugere as que você já usou.',
+      'Dê uma descrição e uma categoria (ex.: Alimentação, Transporte). O app sugere as do cadastro; um nome novo entra no cadastro ao salvar.',
+      'Se quiser detalhar, escolha uma subcategoria (ex.: Alimentação › Mercado) e para quem foi o gasto. Os dois são opcionais.',
       'No cartão, informe o número de parcelas: o valor é o total da compra e cada parcela cai numa fatura.',
       'Na lista, "repetir" transforma um lançamento numa recorrência (salário, aluguel…).',
     ],
@@ -55,7 +57,7 @@ export const HELP: Record<HelpTab, PageHelpContent> = {
   recurrences: {
     intro: 'O que se repete todo mês ou todo ano: salário, aluguel, assinaturas, mensalidades.',
     steps: [
-      'Cadastre a regra com valor, conta, categoria e a data da primeira vez.',
+      'Cadastre a regra com valor, conta, categoria (e, se quiser, subcategoria e para quem) e a data da primeira vez.',
       'A cada mês, lance a ocorrência (vira um lançamento de verdade) ou pule, se não aconteceu.',
       'Para um reajuste, mude o valor a partir de um mês: os meses anteriores ficam como estavam.',
     ],
@@ -73,6 +75,8 @@ export const HELP: Record<HelpTab, PageHelpContent> = {
   categories: {
     intro: 'Organiza as categorias que você usa e cria regras para categorizar sozinho.',
     steps: [
+      'No Cadastro de categorias, crie categorias e subcategorias (ex.: Alimentação › Mercado). Arquive as que não usa mais.',
+      'Em Para quem, cadastre as pessoas (você, filhos, a empresa…) para escolher no lançamento.',
       'Crie uma regra: "a descrição contém UBER" → categoria Transporte.',
       'As regras valem na importação e no lançamento manual com a categoria vazia.',
       'Renomeie uma categoria para corrigir todos os lançamentos e orçamentos dela de uma vez.',

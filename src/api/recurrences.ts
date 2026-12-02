@@ -55,11 +55,19 @@ export interface RecurrenceInput {
   fromTransactionId?: string;
   /** RJT-4: reajuste anual; ausente = sem reajuste (no PUT, tira o que havia). */
   adjustment?: RecurrenceAdjustment | null;
+  /** CAD-5 (ADR-0030): subcategoria e para quem, opcionais; as ocorrências herdam. */
+  subcategory?: string;
+  personId?: string;
 }
 
 export interface Recurrence
-  extends Omit<RecurrenceInput, 'creditCardId' | 'notes' | 'endsOn' | 'currency' | 'fromTransactionId' | 'adjustment'> {
+  extends Omit<
+    RecurrenceInput,
+    'creditCardId' | 'notes' | 'endsOn' | 'currency' | 'fromTransactionId' | 'adjustment' | 'subcategory' | 'personId'
+  > {
   id: string;
+  subcategory?: string | null;
+  personId?: string | null;
   creditCardId: string | null;
   notes: string | null;
   endsOn: string | null;

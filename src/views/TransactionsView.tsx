@@ -17,6 +17,7 @@ import { transactionsApi } from '../api/transactions';
 import { TRANSFER_ERRORS, transfersApi, type Transfer, type TransferCandidate } from '../api/transfers';
 import type { Account, CreditCard, PaymentMethod, Transaction } from '../api/types';
 import { CategoryDatalist, useCategorySuggestions } from './useCategorySuggestions';
+import { catalogKey, subcategoriesOf } from '../api/catalog';
 import { DeletedTransactions, HistoryPanel, type HistoryLabels } from './TransactionHistory';
 import { DateField, Field, Notice, RowForm, SelectField, TableBox, TextAction } from '../ui';
 import { todayIso } from '../appDate';
@@ -80,6 +81,9 @@ export function TransactionsView({
   const [creditCardId, setCreditCardId] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState('');
+  // CAD-8 (ADR-0030): subcategoria e para quem, opcionais.
+  const [subcategory, setSubcategory] = useState('');
+  const [personId, setPersonId] = useState('');
   const [amount, setAmount] = useState('');
   // INV-5: parcelas so no cartao de credito (o debito tambem exige cartao, mas e sempre a vista).
   const [installments, setInstallments] = useState(1);
@@ -96,7 +100,9 @@ export function TransactionsView({
   const [bulkCategory, setBulkCategory] = useState('');
   const [bulkSubmitting, setBulkSubmitting] = useState(false);
   const [bulkOutcome, setBulkOutcome] = useState<BulkOutcome | null>(null);
-  const { categories, remember } = useCategorySuggestions();
+  const { categories, remember, catalog, people, reloadCatalog } = useCategorySuggestions();
+  const subcategoryOptions = useMemo(() => subcategoriesOf(catalog, category), [catalog, category]);
+  const personName = (id: string | null | undefined) => people.find((p) => p.id === id)?.name;
   // CAT-4 (ADR-0017, decisao 5): de onde veio a categoria preenchida sozinha ("pela regra ...", "pelo historico").
   const [suggestedFrom, setSuggestedFrom] = useState<string | null>(null);
   const categoryRef = useRef(category);
@@ -191,6 +197,7 @@ export function TransactionsView({
       return card ? `${card.label} •••• ${card.lastFourDigits}` : 'cartão removido';
     },
     paymentMethod: (code) => paymentMethods.find((m) => m.code === code)?.name ?? code,
+    person: (id) => personName(id) ?? 'pessoa removida',
   };
 
   const canSplit = paymentMethod === 'CreditCard' && type === 'Expense';
@@ -212,6 +219,8 @@ export function TransactionsView({
     setDescription('');
     setNotes('');
     setCategory('');
+    setSubcategory('');
+    setPersonId('');
     setSuggestedFrom(null);
     setAmount('');
     setInstallments(1);
@@ -228,6 +237,8 @@ export function TransactionsView({
     setCreditCardId(t.creditCardId ?? '');
     setDescription(t.description);
     setCategory(t.category);
+    setSubcategory(t.subcategory ?? '');
+    setPersonId(t.personId ?? '');
     setSuggestedFrom(null);
     setAmount(String(t.amount));
     setInstallments(t.installments);
@@ -276,6 +287,8 @@ export function TransactionsView({
       occurredOn,
       installments: canSplit ? installments : undefined,
       notes: notes.trim() || undefined,
+      subcategory: subcategory.trim() || undefined,
+      personId: personId || undefined,
     };
     try {
       if (editing) {
@@ -291,6 +304,8 @@ export function TransactionsView({
         await transactionsApi.create(input);
       }
       remember(category);
+      // Uma categoria ou subcategoria nova entrou no cadastro ao salvar.
+      if (subcategory.trim() || !categories.some((c) => catalogKey(c) === catalogKey(category))) void reloadCatalog();
       resetForm();
       await loadTransactions();
     } catch (err) {
@@ -642,6 +657,28 @@ export function TransactionsView({
               />
             )}
             <CategoryDatalist id="tx-category-suggestions" categories={categories} />
+            {!isTransfer && (
+              <Field
+                dataCy="tx-subcategory"
+                label="Subcategoria (opcional)"
+                value={subcategory}
+                onChange={setSubcategory}
+                slotProps={{ htmlInput: { list: 'tx-subcategory-suggestions', autoComplete: 'off', maxLength: 60 } }}
+              />
+            )}
+            <CategoryDatalist id="tx-subcategory-suggestions" categories={subcategoryOptions} />
+            {!isTransfer && (
+              <SelectField dataCy="tx-person" label="Para quem (opcional)" value={personId} onChange={setPersonId}>
+                <option value="">—</option>
+                {people
+                  .filter((p) => !p.archived || p.id === personId)
+                  .map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+              </SelectField>
+            )}
             <Field
               dataCy="tx-amount"
               label="Valor"
@@ -894,7 +931,11 @@ export function TransactionsView({
             </Sub>
           )}
         </TableCell>
-        <TableCell>{t.category}</TableCell>
+        <TableCell>
+          {t.category}
+          {t.subcategory && <Sub dataCy="tx-subcategory-label">› {t.subcategory}</Sub>}
+          {t.personId && <Sub dataCy="tx-person-label">para {personName(t.personId) ?? '—'}</Sub>}
+        </TableCell>
         <TableCell>{paymentMethods.find((m) => m.code === t.paymentMethod)?.name ?? t.paymentMethod}</TableCell>
         <TableCell>{accountName(t.accountId)}</TableCell>
         <TableCell
