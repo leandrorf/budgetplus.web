@@ -103,7 +103,7 @@ describe('Resumo dos avisos por e-mail', () => {
     cy.get('[data-cy=reminders-email-status]').should('have.attr', 'data-confirmed', 'true');
 
     // O job manda o resumo com o aviso da academia de amanha.
-    waitForEmail(address, 'Expense Tracking:').then((text) => {
+    waitForEmail(address, 'BudgetPlus:').then((text) => {
       expect(text).to.contain(`${gym}: vence em ${pad(tomorrow.getDate())}/${pad(tomorrow.getMonth() + 1)}, R$ 150,00`);
       expect(text).to.contain('http://localhost:5173/');
     });

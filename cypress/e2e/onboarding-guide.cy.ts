@@ -43,6 +43,17 @@ describe('Guia de uso', () => {
     cy.get('[data-cy=page-help]').should('have.attr', 'data-open', 'true');
   });
 
+  it('mostra o nome do produto e a versão do package.json (BETA-5)', () => {
+    cy.readFile('package.json').then((pkg: { version: string }) => {
+      cy.title().should('eq', 'BudgetPlus');
+      cy.get('[data-cy=app-name]')
+        .should('have.text', 'BudgetPlus')
+        .and('have.attr', 'title', `BudgetPlus ${pkg.version}`);
+      cy.get('[data-cy=help]').click();
+      cy.get('[data-cy=app-version]').should('have.text', `BudgetPlus versão ${pkg.version}`);
+    });
+  });
+
   it('mostra os primeiros passos no Resumo, leva à tela do passo e pode ser ocultado', () => {
     cy.get('[data-cy=getting-started]').should('be.visible');
     cy.get('[data-cy=getting-started-progress]').should('contain', 'de 6');

@@ -6,6 +6,7 @@ import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
 import { HELP, type HelpTab } from './helpContent';
 import type { GuideStore } from './guideStorage';
+import { APP_NAME, APP_VERSION } from '../appVersion';
 
 /**
  * GUIA (ADR-0002): "Como usar esta tela", no topo de cada aba. Abre sozinho na primeira visita da aba; depois fica
@@ -72,9 +73,15 @@ export function PageHelp({
               Dica: {help.tip}
             </Typography>
           )}
-          <Button size="small" variant="outlined" data-cy="page-help-close" onClick={close} sx={{ mt: 1.5 }}>
-            Entendi
-          </Button>
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, mt: 1.5 }}>
+            <Button size="small" variant="outlined" data-cy="page-help-close" onClick={close}>
+              Entendi
+            </Button>
+            {/* BETA-5: para o testador dizer em qual versão aconteceu o que ele relata. */}
+            <Typography component="span" variant="caption" color="text.secondary" data-cy="app-version">
+              {APP_NAME} versão {APP_VERSION}
+            </Typography>
+          </Box>
         </Paper>
       </Collapse>
     </Box>

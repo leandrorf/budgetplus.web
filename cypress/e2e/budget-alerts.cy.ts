@@ -103,7 +103,7 @@ describe('Aviso ativo de orcamento estourado', () => {
 
     // E-mail na hora, fora do horario do resumo.
     waitForEmail(address, `${category} (PF): estourou`).then(({ subject, text }) => {
-      expect(subject).to.contain('Expense Tracking:');
+      expect(subject).to.contain('BudgetPlus:');
       expect(text).to.contain('R$ 130,00 de R$ 100,00 (130%)');
     });
   });
