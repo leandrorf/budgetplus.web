@@ -30,6 +30,16 @@ recorrências, orçamento), marcados pelo que já existe nos dados. Cada tela te
 sozinho na primeira visita, e o botão **Ajuda** da barra o reabre
 ([ADR-0002](docs/adr/0002-guia-de-uso-no-app.md)). Os textos ficam em `src/onboarding/helpContent.ts`.
 
+## Excluir minha conta
+
+O botão **Excluir conta** da barra abre a tela que diz o que some, que é na hora e sem volta e que as cópias de segurança
+guardam os dados por até 5 semanas, e oferece as exportações antes
+([ADR-0031 do budgetplus.api](https://github.com/leandrorf/budgetplus.api/blob/main/docs/adr/0031-excluir-minha-conta.md)).
+Para seguir, a pessoa entra de novo no provedor (`prompt=login`); na volta, a SPA chama `DELETE /api/transactions/me`
+e `DELETE /api/accounts/me` e a leva à página `/account/delete` do provedor, que apaga o login e volta para
+`/account-deleted`. Esse endereço (a origem da SPA + `/account-deleted`) precisa estar entre os
+`PostLogoutRedirectUris` do cliente. Uma falha no meio deixa tentar de novo; o login velho pede para entrar outra vez.
+
 ## Desenvolvimento
 
 Com o stack do budgetplus.api no ar (`docker compose up -d` lá), a SPA local com recarga automática:

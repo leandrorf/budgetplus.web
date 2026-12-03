@@ -25,6 +25,18 @@ const authConfig: AuthConfig = {
  */
 export const accountSecurityUrl = () => `${authConfig.authority}/account/security`;
 
+/**
+ * BETA-6 (ADR-0031 do budgetplus.api): a pagina de exclusao da conta no provedor. Depois de excluir, ele volta para
+ * `path` da SPA, que precisa estar entre os PostLogoutRedirectUris cadastrados do cliente.
+ */
+export function accountDeletionUrl(path: string): string {
+  const params = new URLSearchParams({
+    client_id: authConfig.clientId,
+    post_logout_redirect_uri: new URL(path, authConfig.postLogoutRedirectUri).toString(),
+  });
+  return `${authConfig.authority}/account/delete?${params.toString()}`;
+}
+
 interface TokenSet {
   accessToken: string;
   refreshToken?: string;
@@ -62,6 +74,9 @@ function clearTokens(): void {
   sessionStorage.removeItem(TOKENS_KEY);
 }
 
+/** Esquece os tokens sem passar pelo logout (BETA-6: a exclusao da conta no provedor ja derruba tudo). */
+export const forgetTokens = clearTokens;
+
 function store(response: TokenResponse): void {
   const tokens: TokenSet = {
     accessToken: response.access_token,
@@ -82,8 +97,11 @@ async function postToken(body: URLSearchParams): Promise<Response> {
   });
 }
 
-/** Passo 1: redireciona o navegador ao endpoint de autorizacao com PKCE. */
-export async function beginLogin(): Promise<void> {
+/**
+ * Passo 1: redireciona o navegador ao endpoint de autorizacao com PKCE. Com `prompt: 'login'`, o provedor pede a senha
+ * (ou a passkey) de novo mesmo com a sessao aberta (BETA-6: confirmar quem e antes de excluir a conta).
+ */
+export async function beginLogin(options: { prompt?: 'login' } = {}): Promise<void> {
   const codeVerifier = createCodeVerifier();
   const state = createState();
   const codeChallenge = await createCodeChallengeS256(codeVerifier);
@@ -99,6 +117,9 @@ export async function beginLogin(): Promise<void> {
     code_challenge: codeChallenge,
     code_challenge_method: 'S256',
   });
+  if (options.prompt) {
+    params.set('prompt', options.prompt);
+  }
 
   window.location.assign(`${authConfig.authority}/oauth/authorize?${params.toString()}`);
 }

@@ -14,11 +14,23 @@ import {
   accountSecurityUrl,
   beginLogin,
   completeLogin,
+  forgetTokens,
   getUserInfo,
   isAuthenticated,
   logout,
   type UserInfo,
 } from './auth/oauth';
+import {
+  ACCOUNT_DELETED_PATH,
+  RECENT_LOGIN_REQUIRED,
+  cancelAccountDeletion,
+  continueAtProvider,
+  eraseAppData,
+  isAccountDeletionPending,
+  startAccountDeletion,
+} from './auth/accountDeletion';
+import { ApiError } from './api/client';
+import { DeleteAccountView } from './views/DeleteAccountView';
 import { AccountingExportView } from './views/AccountingExportView';
 import { AccountsView } from './views/AccountsView';
 import { BudgetsView } from './views/BudgetsView';
@@ -42,7 +54,8 @@ import type { Transaction } from './api/types';
 import { SummaryView } from './views/SummaryView';
 import { TransactionsView } from './views/TransactionsView';
 
-type Status = 'loading' | 'anonymous' | 'authenticated' | 'error';
+/** BETA-6: `erasing` e `erase-failed` no meio da exclusao da conta; `deleted` na volta do provedor. */
+type Status = 'loading' | 'anonymous' | 'authenticated' | 'error' | 'erasing' | 'erase-failed' | 'deleted';
 type Tab =
   | 'summary'
   | 'forecast'
@@ -55,7 +68,9 @@ type Tab =
   | 'import'
   | 'categories'
   | 'accounting'
-  | 'tax';
+  | 'tax'
+  // BETA-6: tela fora da barra, aberta pelo botão "Excluir conta".
+  | 'delete-account';
 
 /** Abas na ordem da barra; o `data-cy` de cada uma é `tab-<valor>`. */
 const TABS: { value: Tab; label: string }[] = [
@@ -88,6 +103,8 @@ export function App() {
   const [status, setStatus] = useState<Status>('loading');
   const [user, setUser] = useState<UserInfo | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  // BETA-6: o login nao era recente o bastante para os servicos (tentar de novo pede o login outra vez).
+  const [needsLogin, setNeedsLogin] = useState(false);
   const [tab, setTab] = useState<Tab>('summary');
   // REC-10: lançamento escolhido em "repetir todo mês", que abre a aba Recorrências preenchida.
   const [repeatFrom, setRepeatFrom] = useState<Transaction | null>(null);
@@ -147,6 +164,14 @@ export function App() {
 
   async function bootstrap() {
     try {
+      // BETA-6: o provedor volta para ca depois de excluir a conta; os tokens ja nao valem.
+      if (window.location.pathname === ACCOUNT_DELETED_PATH) {
+        forgetTokens();
+        cancelAccountDeletion();
+        setStatus('deleted');
+        return;
+      }
+
       // NTF-8: o link do e-mail abre /confirm-email?token=...; o token espera o login, se preciso.
       if (window.location.pathname === '/confirm-email') {
         const token = new URLSearchParams(window.location.search).get('token');
@@ -159,6 +184,12 @@ export function App() {
         window.history.replaceState({}, '', '/');
       }
 
+      if (isAuthenticated() && isAccountDeletionPending()) {
+        // BETA-6: a pessoa acabou de entrar de novo para confirmar a exclusao.
+        await eraseAndContinue();
+        return;
+      }
+
       if (isAuthenticated()) {
         setUser(await getUserInfo());
         setStatus('authenticated');
@@ -169,6 +200,21 @@ export function App() {
     } catch (err) {
       setMessage(err instanceof Error ? err.message : 'Erro inesperado.');
       setStatus('error');
+    }
+  }
+
+  /** BETA-6: apaga os dados nos servicos e segue para a pagina de exclusao do login, no provedor. */
+  async function eraseAndContinue() {
+    setStatus('erasing');
+    setMessage(null);
+    setNeedsLogin(false);
+    try {
+      await eraseAppData();
+      continueAtProvider();
+    } catch (err) {
+      setNeedsLogin(err instanceof ApiError && err.code === RECENT_LOGIN_REQUIRED);
+      setMessage(err instanceof Error ? err.message : 'Erro inesperado.');
+      setStatus('erase-failed');
     }
   }
 
@@ -188,6 +234,66 @@ export function App() {
     return (
       <Centered>
         <Typography>Carregando…</Typography>
+      </Centered>
+    );
+  }
+
+  if (status === 'erasing') {
+    return (
+      <Centered>
+        <Typography data-cy="account-erasing">Excluindo seus dados do {APP_NAME}…</Typography>
+      </Centered>
+    );
+  }
+
+  if (status === 'erase-failed') {
+    return (
+      <Centered>
+        <Typography variant="h1" component="h1" sx={{ mb: 2 }}>
+          Excluir minha conta
+        </Typography>
+        <Notice severity="error" dataCy="account-erase-error">
+          {needsLogin
+            ? 'O login ficou velho antes de terminar. Entre de novo para continuar a exclusão.'
+            : `A exclusão parou no meio: ${message ?? 'erro inesperado'}. Tentar de novo continua de onde parou.`}
+        </Notice>
+        <Stack spacing={1} sx={{ mt: 2 }}>
+          <Button
+            data-cy="account-erase-retry"
+            variant="contained"
+            color="error"
+            onClick={() => void (needsLogin ? startAccountDeletion() : eraseAndContinue())}
+          >
+            Tentar de novo
+          </Button>
+          <Button
+            data-cy="account-erase-cancel"
+            color="inherit"
+            onClick={() => {
+              cancelAccountDeletion();
+              window.location.assign('/');
+            }}
+          >
+            Voltar ao app
+          </Button>
+        </Stack>
+      </Centered>
+    );
+  }
+
+  if (status === 'deleted') {
+    return (
+      <Centered>
+        <Typography variant="h1" component="h1" data-cy="account-deleted">
+          Conta excluída
+        </Typography>
+        <Typography sx={{ mt: 1.5, mb: 3 }}>
+          Seus dados e o seu login no {APP_NAME} foram apagados. Um e-mail confirma a exclusão. Obrigado por usar o{' '}
+          {APP_NAME}.
+        </Typography>
+        <Button data-cy="account-deleted-home" variant="outlined" fullWidth onClick={() => window.location.assign('/')}>
+          Ir para o início
+        </Button>
       </Centered>
     );
   }
@@ -227,7 +333,7 @@ export function App() {
           </Typography>
           <Tabs
             component="nav"
-            value={tab}
+            value={TABS.some((t) => t.value === tab) ? tab : false}
             onChange={(_, value: Tab) => changeTab(value)}
             variant="scrollable"
             scrollButtons="auto"
@@ -262,6 +368,14 @@ export function App() {
             >
               Segurança
             </Button>
+            <Button
+              data-cy="account-delete"
+              color="inherit"
+              onClick={() => changeTab('delete-account')}
+              title="Apagar os seus dados e o seu login"
+            >
+              Excluir conta
+            </Button>
             <Button data-cy="logout" variant="outlined" color="inherit" onClick={() => void logout()}>
               Sair
             </Button>
@@ -291,14 +405,16 @@ export function App() {
             }}
           />
         )}
-        <PageHelp
-          key={tab}
-          tab={tab}
-          store={store}
-          forceOpen={helpRequested}
-          onClose={() => setHelpRequested(false)}
-          autoOpen={!(tab === 'summary' && showStart)}
-        />
+        {tab !== 'delete-account' && (
+          <PageHelp
+            key={tab}
+            tab={tab}
+            store={store}
+            forceOpen={helpRequested}
+            onClose={() => setHelpRequested(false)}
+            autoOpen={!(tab === 'summary' && showStart)}
+          />
+        )}
         {tab === 'summary' && <SummaryView onOpenGoals={() => changeTab('goals')} />}
         {tab === 'forecast' && <ForecastView />}
         {tab === 'transactions' && (
@@ -336,6 +452,9 @@ export function App() {
         )}
         {tab === 'accounting' && <AccountingExportView />}
         {tab === 'tax' && <TaxView />}
+        {tab === 'delete-account' && (
+          <DeleteAccountView onExport={(t) => changeTab(t)} onCancel={() => changeTab('summary')} />
+        )}
       </Box>
     </Box>
   );
