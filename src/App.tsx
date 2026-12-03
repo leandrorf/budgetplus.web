@@ -196,7 +196,7 @@ export function App() {
     return (
       <Centered>
         <Typography variant="h1" component="h1">
-          Expense Tracking
+          {APP_NAME}
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, mb: 3 }}>
           Controle de gastos pessoal e empresarial
