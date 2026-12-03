@@ -19,6 +19,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      # BETA-5: a versao que a SPA mostra vem do package.json. Tag e package.json diferentes reprovam, para a imagem
+      # X.Y.Z nunca mostrar outra versao na tela.
+      - name: Tag igual a versao do package.json
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::A tag $GITHUB_REF_NAME nao bate com o package.json ($version). Suba a versao no package.json antes da tag."
+            exit 1
+          fi
+
       - name: Setup Docker Buildx
         uses: docker/setup-buildx-action@v4
 

@@ -34,6 +34,7 @@ import { remindersApi, type Reminder } from './api/reminders';
 import { GettingStarted } from './onboarding/GettingStarted';
 import { guideStore } from './onboarding/guideStorage';
 import { PageHelp } from './onboarding/PageHelp';
+import { APP_NAME, APP_VERSION } from './appVersion';
 
 /** NTF-8: token do link de confirmação do e-mail, guardado até o login terminar. */
 const PENDING_EMAIL_TOKEN = 'expense.pendingEmailToken';
@@ -216,8 +217,13 @@ export function App() {
     <Box sx={{ minHeight: '100vh' }}>
       <AppBar position="sticky" color="inherit" elevation={0} sx={{ bgcolor: 'background.paper', borderBottom: 1, borderColor: 'divider' }}>
         <Toolbar variant="dense" sx={{ gap: 2, flexWrap: { xs: 'wrap', md: 'nowrap' }, py: { xs: 0.5, md: 0 } }}>
-          <Typography component="strong" sx={{ fontWeight: 700, whiteSpace: 'nowrap', order: 0 }}>
-            Expense Tracking
+          <Typography
+            component="strong"
+            data-cy="app-name"
+            title={`${APP_NAME} ${APP_VERSION}`}
+            sx={{ fontWeight: 700, whiteSpace: 'nowrap', order: 0 }}
+          >
+            {APP_NAME}
           </Typography>
           <Tabs
             component="nav"

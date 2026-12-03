@@ -71,4 +71,7 @@ a lado (`../budgetplus.api`). Portas e credenciais padrão (web 5173, identity 5
   budgetplus.api (a ref escolhida) com a imagem deste commit e roda o Cypress.
 - **Release** (`release.yml`): a tag `vX.Y.Z` publica `ghcr.io/leandrorf/budgetplus.web:X.Y.Z`, sem `latest`. Subir a
   versão no budgetplus.api é um PR que troca a tag no compose.
+- **Versão:** o `package.json` é a fonte. Ela entra no build e aparece na ajuda de cada tela ("BudgetPlus versão
+  X.Y.Z") e no nome do app no cabeçalho, ao passar o mouse. Para lançar: no PR, `npm version X.Y.Z --no-git-tag-version`;
+  depois do merge, a tag `vX.Y.Z` no `main`. O release reprova se a tag não bater com o `package.json`.
 - **Dependabot**: npm e GitHub Actions, semanal.
