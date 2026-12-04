@@ -40,5 +40,10 @@ jobs:
       - name: Audit (producao)
         run: npm audit --omit=dev --audit-level=high
 
+      # As de teste e build tambem (Cypress, Vite...): nao vao para o navegador, mas rodam na maquina de quem
+      # desenvolve e no CI. Em 2026-12-04 o cross-spawn do Cypress tinha uma critica e so este passo pegaria.
+      - name: Audit (testes e build)
+        run: npm audit --audit-level=high
+
       - name: Imagem (sem publicar)
         run: docker build -t budgetplus.web:ci .
