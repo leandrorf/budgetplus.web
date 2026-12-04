@@ -23,6 +23,11 @@ container gera o `/config.js` com as variáveis abaixo; as que faltarem usam o p
 | `APP_API_BASE_URL` | `http://localhost:8080` | Gateway (as rotas começam em `/api`) |
 | `APP_TIME_ZONE` | `America/Sao_Paulo` | Fuso do "hoje" e do "mês atual", o mesmo dos serviços |
 
+O nginx manda cabeçalhos de segurança em todas as respostas ([ADR-0003](docs/adr/0003-cabecalhos-de-seguranca.md)). A
+CSP só deixa a SPA chamar a própria origem e as de `APP_IDENTITY_AUTHORITY` e `APP_API_BASE_URL`. Se uma das duas não
+for uma URL `http(s)` válida, o container não sobe. Biblioteca nova que carregue algo de fora precisa entrar na CSP
+(`docker/40-runtime-config.sh`); o `npm run dev` não passa pelo nginx, então um bloqueio só aparece na imagem.
+
 ## Guia de uso
 
 Quem entra pela primeira vez vê no Resumo os **primeiros passos** (conta, saldo, cartão, primeiro gasto,

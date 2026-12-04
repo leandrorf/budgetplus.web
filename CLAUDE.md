@@ -35,6 +35,10 @@ O CI (`ci.yml`) roda os dois typechecks, o build, o `npm audit --audit-level=hig
 - **Tokens no `sessionStorage`.** O provedor gira o refresh token e trata reuso como roubo: renovações simultâneas
   dividem uma só (`refresh()`), e a troca do code no `/callback` também (`completeLogin()`), por causa do
   `React.StrictMode`.
+- **CSP e cabeçalhos de segurança** (ADR-0003): o nginx inclui `docker/security-headers.conf` em cada `location`, e a
+  CSP é gerada na subida pelo `docker/40-runtime-config.sh`. Biblioteca nova que carregue algo de fora (fonte, imagem,
+  script, API) precisa entrar na CSP. O `npm run dev` e o Cypress não aplicam a CSP: o CI confere os cabeçalhos da
+  imagem.
 - **Guia de uso** (ADR-0002): textos em `src/onboarding/helpContent.ts`.
 - **Cypress:** atributos `data-cy` nos elementos que os testes usam; não os renomeie sem ajustar as specs.
 
