@@ -124,8 +124,20 @@ export async function beginLogin(options: { prompt?: 'login' } = {}): Promise<vo
   window.location.assign(`${authConfig.authority}/oauth/authorize?${params.toString()}`);
 }
 
-/** Passo 2: no /callback, valida o state e troca o code por tokens. */
-export async function completeLogin(): Promise<void> {
+let completing: Promise<void> | null = null;
+
+/**
+ * Passo 2: no /callback, valida o state e troca o code por tokens.
+ *
+ * O code so vale uma vez, e o provedor trata o reuso como roubo, revogando os tokens ja emitidos com ele. No
+ * React.StrictMode (npm run dev) o efeito de subida roda duas vezes: as duas chamadas dividem a mesma troca.
+ */
+export function completeLogin(): Promise<void> {
+  completing ??= exchangeCode();
+  return completing;
+}
+
+async function exchangeCode(): Promise<void> {
   const url = new URL(window.location.href);
   const code = url.searchParams.get('code');
   const state = url.searchParams.get('state');
