@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState, type ReactNode } from 'react';
 import AppBar from '@mui/material/AppBar';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -30,18 +30,7 @@ import {
   startAccountDeletion,
 } from './auth/accountDeletion';
 import { ApiError } from './api/client';
-import { DeleteAccountView } from './views/DeleteAccountView';
-import { AccountingExportView } from './views/AccountingExportView';
-import { AccountsView } from './views/AccountsView';
-import { BudgetsView } from './views/BudgetsView';
-import { CategoriesView } from './views/CategoriesView';
-import { CardsView } from './views/CardsView';
-import { ForecastView } from './views/ForecastView';
-import { GoalsView } from './views/GoalsView';
-import { ImportView } from './views/ImportView';
-import { RecurrencesView } from './views/RecurrencesView';
 import { RemindersBell } from './views/RemindersBell';
-import { TaxView } from './views/TaxView';
 import { remindersApi, type Reminder } from './api/reminders';
 import { GettingStarted } from './onboarding/GettingStarted';
 import { guideStore } from './onboarding/guideStorage';
@@ -52,7 +41,21 @@ import { APP_NAME, APP_VERSION } from './appVersion';
 const PENDING_EMAIL_TOKEN = 'expense.pendingEmailToken';
 import type { Transaction } from './api/types';
 import { SummaryView } from './views/SummaryView';
-import { TransactionsView } from './views/TransactionsView';
+
+// Cada tela vem num arquivo proprio, baixado na primeira vez que abre: o JavaScript inicial fica so com o login, a
+// barra e o Resumo (a tela de entrada).
+const DeleteAccountView = lazy(() => import('./views/DeleteAccountView').then((m) => ({ default: m.DeleteAccountView })));
+const AccountingExportView = lazy(() => import('./views/AccountingExportView').then((m) => ({ default: m.AccountingExportView })));
+const AccountsView = lazy(() => import('./views/AccountsView').then((m) => ({ default: m.AccountsView })));
+const BudgetsView = lazy(() => import('./views/BudgetsView').then((m) => ({ default: m.BudgetsView })));
+const CategoriesView = lazy(() => import('./views/CategoriesView').then((m) => ({ default: m.CategoriesView })));
+const CardsView = lazy(() => import('./views/CardsView').then((m) => ({ default: m.CardsView })));
+const ForecastView = lazy(() => import('./views/ForecastView').then((m) => ({ default: m.ForecastView })));
+const GoalsView = lazy(() => import('./views/GoalsView').then((m) => ({ default: m.GoalsView })));
+const ImportView = lazy(() => import('./views/ImportView').then((m) => ({ default: m.ImportView })));
+const RecurrencesView = lazy(() => import('./views/RecurrencesView').then((m) => ({ default: m.RecurrencesView })));
+const TaxView = lazy(() => import('./views/TaxView').then((m) => ({ default: m.TaxView })));
+const TransactionsView = lazy(() => import('./views/TransactionsView').then((m) => ({ default: m.TransactionsView })));
 
 /** BETA-6: `erasing` e `erase-failed` no meio da exclusao da conta; `deleted` na volta do provedor. */
 type Status = 'loading' | 'anonymous' | 'authenticated' | 'error' | 'erasing' | 'erase-failed' | 'deleted';
@@ -415,46 +418,48 @@ export function App() {
             autoOpen={!(tab === 'summary' && showStart)}
           />
         )}
-        {tab === 'summary' && <SummaryView onOpenGoals={() => changeTab('goals')} />}
-        {tab === 'forecast' && <ForecastView />}
-        {tab === 'transactions' && (
-          <TransactionsView
-            onRepeat={(t) => {
-              setRepeatFrom(t);
-              changeTab('recurrences');
-            }}
-            editId={editTarget}
-            onEditOpened={() => setEditTarget(null)}
-          />
-        )}
-        {tab === 'recurrences' && (
-          <RecurrencesView
-            template={repeatFrom}
-            onTemplateUsed={() => setRepeatFrom(null)}
-            focusValuesOf={adjustTarget}
-            onFocusUsed={() => setAdjustTarget(null)}
-          />
-        )}
-        {tab === 'import' && <ImportView onShowTransactions={() => changeTab('transactions')} />}
-        {tab === 'categories' && <CategoriesView />}
-        {tab === 'budgets' && <BudgetsView />}
-        {tab === 'goals' && <GoalsView />}
-        {tab === 'accounts' && <AccountsView />}
-        {tab === 'cards' && (
-          <CardsView
-            openInvoice={invoiceTarget}
-            onInvoiceOpened={() => setInvoiceTarget(null)}
-            onEditTransaction={(id) => {
-              setEditTarget(id);
-              changeTab('transactions');
-            }}
-          />
-        )}
-        {tab === 'accounting' && <AccountingExportView />}
-        {tab === 'tax' && <TaxView />}
-        {tab === 'delete-account' && (
-          <DeleteAccountView onExport={(t) => changeTab(t)} onCancel={() => changeTab('summary')} />
-        )}
+        <Suspense fallback={<Typography data-cy="view-loading" color="text.secondary">Carregando…</Typography>}>
+          {tab === 'summary' && <SummaryView onOpenGoals={() => changeTab('goals')} />}
+          {tab === 'forecast' && <ForecastView />}
+          {tab === 'transactions' && (
+            <TransactionsView
+              onRepeat={(t) => {
+                setRepeatFrom(t);
+                changeTab('recurrences');
+              }}
+              editId={editTarget}
+              onEditOpened={() => setEditTarget(null)}
+            />
+          )}
+          {tab === 'recurrences' && (
+            <RecurrencesView
+              template={repeatFrom}
+              onTemplateUsed={() => setRepeatFrom(null)}
+              focusValuesOf={adjustTarget}
+              onFocusUsed={() => setAdjustTarget(null)}
+            />
+          )}
+          {tab === 'import' && <ImportView onShowTransactions={() => changeTab('transactions')} />}
+          {tab === 'categories' && <CategoriesView />}
+          {tab === 'budgets' && <BudgetsView />}
+          {tab === 'goals' && <GoalsView />}
+          {tab === 'accounts' && <AccountsView />}
+          {tab === 'cards' && (
+            <CardsView
+              openInvoice={invoiceTarget}
+              onInvoiceOpened={() => setInvoiceTarget(null)}
+              onEditTransaction={(id) => {
+                setEditTarget(id);
+                changeTab('transactions');
+              }}
+            />
+          )}
+          {tab === 'accounting' && <AccountingExportView />}
+          {tab === 'tax' && <TaxView />}
+          {tab === 'delete-account' && (
+            <DeleteAccountView onExport={(t) => changeTab(t)} onCancel={() => changeTab('summary')} />
+          )}
+        </Suspense>
       </Box>
     </Box>
   );

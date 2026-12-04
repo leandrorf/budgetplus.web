@@ -76,7 +76,11 @@ a lado (`../budgetplus.api`). Portas e credenciais padrão (web 5173, identity 5
 
 ## CI e versões
 
-- **CI** (`ci.yml`, todo push e PR): typecheck, build, `npm audit` das dependências de produção e build da imagem.
+- **CI** (`ci.yml`, todo push e PR): typecheck do app e das specs do Cypress, build, `npm audit` das dependências de
+  produção e build da imagem.
+- **Build:** cada tela vem num arquivo próprio, baixado na primeira vez que abre (`lazy()` no `App.tsx`), e React e
+  MUI ficam em arquivos separados (`vite.config.ts`), que o navegador guarda entre versões. O JavaScript inicial tem
+  cerca de 60 kB (20 kB comprimido), mais as bibliotecas.
 - **E2E** (`e2e.yml`): só sob demanda (Actions → E2E → Run workflow) até o produto ser validado. Sobe o compose do
   budgetplus.api (a ref escolhida) com a imagem deste commit e roda o Cypress.
 - **Release** (`release.yml`): a tag `vX.Y.Z` publica `ghcr.io/leandrorf/budgetplus.web:X.Y.Z`, sem `latest`. Subir a

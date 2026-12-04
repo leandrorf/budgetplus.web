@@ -33,15 +33,18 @@ describe('Aviso ativo de orcamento estourado', () => {
     });
   });
 
+  type Email = { subject: string; text: string };
+
   /** Espera um e-mail para `to` cujo texto contem `text`, e devolve o assunto e o texto dele. */
-  const waitForEmail = (to: string, text: string, attempts = 60): Cypress.Chainable<{ subject: string; text: string }> =>
+  const waitForEmail = (to: string, text: string, attempts = 60): Cypress.Chainable<Email> =>
     cy.request(`${mailpit()}/api/v1/search?query=${encodeURIComponent(`to:"${to}"`)}`).then(({ body }) => {
       const ids = (body.messages as Array<{ ID: string; Subject: string }>).map((m) => m.ID);
-      const read = (index: number): Cypress.Chainable<{ subject: string; text: string } | null> => {
-        if (index >= ids.length) return cy.wrap(null);
+      // Os dois ramos devolvem um Chainable (cy.wrap), para o tipo do .then ser um so.
+      const read = (index: number): Cypress.Chainable<Email | null> => {
+        if (index >= ids.length) return cy.wrap<Email | null>(null);
         return cy.request(`${mailpit()}/api/v1/message/${ids[index]}`).then(({ body: message }) =>
           (message.Text as string).includes(text)
-            ? { subject: message.Subject as string, text: message.Text as string }
+            ? cy.wrap<Email | null>({ subject: message.Subject as string, text: message.Text as string })
             : read(index + 1),
         );
       };
