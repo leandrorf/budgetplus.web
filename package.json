@@ -1,13 +1,14 @@
 {
   "name": "budgetplus-web",
   "private": true,
-  "version": "1.3.0",
+  "version": "1.3.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "typecheck:e2e": "tsc -p cypress --noEmit",
     "e2e": "cypress run",
     "e2e:open": "cypress open",
     "e2e:reset": "node ../budgetplus.api/build/reset-demo-data.mjs --yes",

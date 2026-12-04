@@ -19,4 +19,18 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
   },
+  // As bibliotecas em arquivos proprios: mudam pouco entre versoes e ficam no cache do navegador; o codigo do app
+  // (que muda a cada versao) fica pequeno. As telas ja vem separadas pelo lazy() do App.tsx.
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'mui', test: /node_modules[\\/](@mui|@emotion|@popperjs|react-transition-group)[\\/]/ },
+            { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
 });

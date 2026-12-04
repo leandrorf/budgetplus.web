@@ -29,6 +29,10 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      # As specs do Cypress tambem: um erro de tipo nelas so apareceria rodando o E2E (que e sob demanda).
+      - name: Typecheck (E2E)
+        run: npm run typecheck:e2e
+
       - name: Build
         run: npx vite build
 
