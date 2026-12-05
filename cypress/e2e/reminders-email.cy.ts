@@ -57,6 +57,7 @@ describe('Resumo dos avisos por e-mail', () => {
     cy.get('[data-cy=account-submit]').click();
     cy.get('[data-cy=accounts-table]').contains('td', account).should('be.visible');
 
+    cy.backToApp();
     cy.get('[data-cy=tab-recurrences]').click();
     cy.get('[data-cy=rec-account]').select(account);
     cy.get('[data-cy=rec-payment-method]').select('Pix');

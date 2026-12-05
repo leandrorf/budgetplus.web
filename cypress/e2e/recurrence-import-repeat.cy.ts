@@ -21,6 +21,7 @@ describe('Recorrencias na importacao e a partir de um lancamento', () => {
     cy.get('[data-cy=account-name]').type(name);
     cy.get('[data-cy=account-submit]').click();
     cy.get('[data-cy=accounts-table]').contains('td', name).should('be.visible');
+    cy.backToApp();
   };
 
   it('a linha do extrato parecida com o aluguel vira a ocorrencia dele', () => {

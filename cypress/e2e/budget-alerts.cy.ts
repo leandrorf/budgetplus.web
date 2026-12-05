@@ -65,6 +65,7 @@ describe('Aviso ativo de orcamento estourado', () => {
     cy.get('[data-cy=account-submit]').click();
     cy.get('[data-cy=accounts-table]').contains('td', account).should('be.visible');
 
+    cy.backToApp();
     cy.get('[data-cy=tab-budgets]').click();
     cy.get('[data-cy=budget-category]').type(category);
     cy.get('[data-cy=budget-scope]').select('Personal');

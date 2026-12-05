@@ -13,6 +13,7 @@ describe('Orcamentos PF e PJ', () => {
     cy.get('[data-cy=account-scope]').select(scope);
     cy.get('[data-cy=account-submit]').click();
     cy.get('[data-cy=accounts-table]').contains('td', name).should('be.visible');
+    cy.backToApp();
   };
 
   const createBudget = (category: string, scope: 'Personal' | 'Business', amount: string) => {
@@ -73,6 +74,7 @@ describe('Orcamentos PF e PJ', () => {
     cy.get('[data-cy=card-limit]').type('5000');
     cy.get('[data-cy=card-submit]').click();
     cy.get('[data-cy=cards-table]').contains('td', cardLabel).should('be.visible');
+    cy.backToApp();
 
     createBudget(category, 'Business', '1000');
     createBudget(category, 'Personal', '500');

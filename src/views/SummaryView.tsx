@@ -8,7 +8,10 @@ import Typography from '@mui/material/Typography';
 import { ApiError } from '../api/client';
 import { goalsApi, type MonthlyGoalScopeStatus, type MonthlyGoalSituation, type MonthlyGoalStatus } from '../api/goals';
 import { catalogApi, type Person } from '../api/catalog';
-import { reportsApi, type ReportSummary, type SubcategoryTotal, type TotalByKey } from '../api/reports';
+import { accountsApi } from '../api/accounts';
+import { forecastApi, reportsApi, type AccountBalance, type ReportSummary, type SubcategoryTotal, type TotalByKey } from '../api/reports';
+import type { Account } from '../api/types';
+import { ACCOUNT_APP } from '../accountApp';
 import { DateField, Notice, SelectField, Stat, StatRow, StatusChip, type StatusTone } from '../ui';
 import { currentMonth } from '../appDate';
 
@@ -36,18 +39,26 @@ export function SummaryView({ onOpenGoals }: { onOpenGoals?: () => void }) {
   // CAD-8 (ADR-0030): filtro e quebra por pessoa do "para quem".
   const [personId, setPersonId] = useState('');
   const [people, setPeople] = useState<Person[]>([]);
+  // TRF-12 (ADR-0016, regra 12), na aba Resumo desde o MSV-4: o saldo hoje de cada conta ativa, do reporting.
+  const [accounts, setAccounts] = useState<Account[]>([]);
+  const [balances, setBalances] = useState<Record<string, AccountBalance>>({});
 
   async function load() {
     setLoading(true);
     setError(null);
     try {
       const month = currentMonth();
-      const [loaded, status] = await Promise.all([
+      // O saldo das contas falha sozinho: sem ele, o resto do Resumo aparece.
+      const [loaded, status, accs, today] = await Promise.all([
         reportsApi.summary({ from: from || undefined, to: to || undefined, personId: personId || undefined }),
         goalsApi.status(month).catch(() => null),
+        accountsApi.list().catch(() => [] as Account[]),
+        forecastApi.accountBalances().catch(() => [] as AccountBalance[]),
       ]);
       setSummary(loaded);
       setGoal(status);
+      setAccounts(accs.filter((a) => a.isActive));
+      setBalances(Object.fromEntries(today.map((b) => [b.accountId, b])));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : err instanceof Error ? err.message : 'Erro inesperado.');
     } finally {
@@ -104,6 +115,8 @@ export function SummaryView({ onOpenGoals }: { onOpenGoals?: () => void }) {
             <Stat label="Saldo" value={money(summary.net, summary.currency)} tone={summary.net >= 0 ? 'income' : 'expense'} dataCy="stat-net" />
             <Stat label="Lançamentos" value={String(summary.count)} dataCy="stat-count" />
           </StatRow>
+
+          {accounts.length > 0 && <AccountBalances accounts={accounts} balances={balances} />}
 
           {goal && (goal.personal.situation || goal.business.situation) && (
             <Box data-cy="summary-goal" sx={{ mb: 3 }}>
@@ -243,6 +256,66 @@ function Breakdown({
       </Paper>
     </Grid>
   );
+}
+
+/**
+ * O saldo no fim de hoje de cada conta: o informado mais o que entrou e saiu depois dele. Sem saldo informado, um link
+ * para informar em Minha conta.
+ */
+function AccountBalances({ accounts, balances }: { accounts: Account[]; balances: Record<string, AccountBalance> }) {
+  return (
+    <Box data-cy="summary-balances" sx={{ mb: 3 }}>
+      <Typography variant="h3" component="h3" sx={{ mb: 1 }}>
+        Saldo das contas hoje
+      </Typography>
+      <Box component="ul" sx={{ listStyle: 'none', p: 0, m: 0, display: 'grid', gap: 0.5 }}>
+        {accounts.map((a) => {
+          const balance = balances[a.id]?.balance ?? null;
+          const money = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: a.currency || 'BRL' });
+          return (
+            <Box
+              component="li"
+              key={a.id}
+              data-cy="summary-balance"
+              data-account={a.name}
+              sx={{ display: 'flex', justifyContent: 'space-between', gap: 2, maxWidth: 480, fontSize: '0.9rem' }}
+            >
+              <span>
+                {a.name}{' '}
+                <Box component="span" sx={{ color: 'text.secondary' }}>
+                  ({a.scope === 'Business' ? 'PJ' : 'PF'})
+                </Box>
+              </span>
+              {balance !== null ? (
+                <Box
+                  component="strong"
+                  data-cy="account-balance-today"
+                  title={a.openingBalanceOn ? `Informado: ${money(a.openingBalance!)} no fim de ${dateLabel(a.openingBalanceOn)}` : undefined}
+                  sx={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', color: balance < 0 ? 'error.main' : undefined }}
+                >
+                  {money(balance)}
+                </Box>
+              ) : a.openingBalance === null ? (
+                <Box component="a" href={ACCOUNT_APP.accounts} data-cy="summary-balance-inform" sx={{ color: 'primary.main', whiteSpace: 'nowrap' }}>
+                  informar o saldo
+                </Box>
+              ) : (
+                <Box component="span" sx={{ color: 'text.secondary' }}>
+                  —
+                </Box>
+              )}
+            </Box>
+          );
+        })}
+      </Box>
+    </Box>
+  );
+}
+
+/** `2026-11-10` → `10/11/2026`. */
+function dateLabel(iso: string): string {
+  const [y, m, d] = iso.split('-');
+  return `${d}/${m}/${y}`;
 }
 
 function GoalLine({ status, money }: { status: MonthlyGoalScopeStatus; money: (v: number) => string }) {

@@ -54,6 +54,7 @@ jobs:
           wait_for reporting    http://localhost:5110/health/ready
           wait_for gateway      http://localhost:8080/health/ready
           wait_for web          http://localhost:5173
+          wait_for minha-conta  http://localhost:5173/conta/perfil
 
       - name: Cypress run
         uses: cypress-io/github-action@v7

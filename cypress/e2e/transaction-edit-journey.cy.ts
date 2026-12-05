@@ -65,6 +65,7 @@ describe('Edicao de lancamento (jornada com relatorios)', () => {
     cy.get('[data-cy=card-due]').clear().type('17');
     cy.get('[data-cy=card-submit]').click();
     cy.get('[data-cy=cards-table]').contains('td', card).should('be.visible');
+    cy.backToApp();
 
     createBudget(before);
     createBudget(after);
@@ -116,7 +117,7 @@ describe('Edicao de lancamento (jornada com relatorios)', () => {
     );
 
     // Fatura: seis parcelas de R$ 100, a primeira na fatura atual e a ultima "6/6".
-    cy.get('[data-cy=tab-cards]').click();
+    cy.get('[data-cy=tab-invoices]').click();
     cy.get('[data-cy=cards-table]').contains('tr', card).find('[data-cy=card-invoices]').click();
     cy.get('[data-cy=invoice-items]').contains('tr', `Notebook ${stamp}`).should('contain', '1/6').and('contain', '100,00');
     cy.get('[data-cy=invoice-total]').should('contain', '100,00');

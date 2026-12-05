@@ -29,6 +29,7 @@ describe('Objetivo medido pelo saldo de uma conta', () => {
     cy.get('[data-cy=account-balance-save]').click();
     cy.contains('[data-cy=account-row]', reserve).find('[data-cy=account-balance-value]').should('contain', '1.000,00');
 
+    cy.backToApp();
     cy.get('[data-cy=tab-goals]').click();
     cy.get('[data-cy=objective-scope]').select('personal');
     cy.get('[data-cy=objective-name]').clear().type(objective);

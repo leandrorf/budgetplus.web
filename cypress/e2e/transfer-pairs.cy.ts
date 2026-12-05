@@ -30,6 +30,7 @@ describe('Converter um par gasto + receita em transferencia', () => {
       cy.get('[data-cy=accounts-table]').contains('td', name).should('be.visible');
     }
 
+    cy.backToApp();
     cy.get('[data-cy=tab-transactions]').click();
     const launch = (account: string, type: 'Expense' | 'Income', description: string, day: Date) => {
       cy.get('[data-cy=tx-account]').select(account);

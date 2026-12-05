@@ -52,7 +52,7 @@ Com o stack do budgetplus.api no ar (`docker compose up -d` lá), a SPA local co
 ```bash
 cp .env.example .env     # ajuste se as portas do stack forem outras (VITE_*, só para o npm run dev)
 npm install
-npm run dev              # http://localhost:5173 (pare antes o container web do stack, que usa a mesma porta)
+npm run dev              # http://localhost:5173 (pare antes o edge do stack, que usa a mesma porta; /conta/ fica fora)
 ```
 
 Para testar a imagem desta pasta no stack completo, no budgetplus.api:
@@ -64,7 +64,8 @@ BUDGETPLUS_WEB_IMAGE=budgetplus.web:local docker compose up -d web
 
 ## Testes EndToEnd (Cypress)
 
-Jornadas reais pela UI: login OAuth2 + PKCE na tela do provedor (outra origem, via `cy.origin`), contas, gastos (Pix e
+Jornadas reais pela UI, passando também por Minha conta (`/conta/`, do budgetplus.account.web; ADR-0004): login OAuth2 +
+PKCE na tela do provedor (outra origem, via `cy.origin`), contas, gastos (Pix e
 cartão), resumo, orçamentos PF e PJ, importação e mais. Exigem o **stack completo no ar** (budgetplus.api):
 
 ```bash

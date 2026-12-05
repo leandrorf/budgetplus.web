@@ -9,6 +9,7 @@ import TableCell from '@mui/material/TableCell';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Typography from '@mui/material/Typography';
+import { ACCOUNT_APP } from '../accountApp';
 import { accountingExportApi, type AccountingExportPreview } from '../api/accountingExport';
 import { accountsApi } from '../api/accounts';
 import { ApiError } from '../api/client';
@@ -116,7 +117,7 @@ export function AccountingExportView() {
 
       {business.length === 0 ? (
         <Notice dataCy="accounting-no-business">
-          A exportação contábil é só para contas PJ. Cadastre uma conta empresarial (com CNPJ) em Contas para usá-la.
+          A exportação contábil é só para contas PJ. Cadastre uma conta empresarial (com CNPJ) em <a href={ACCOUNT_APP.accounts}>Minha conta › Contas</a> para usá-la.
         </Notice>
       ) : (
         <>

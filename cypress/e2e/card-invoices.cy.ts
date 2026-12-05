@@ -68,6 +68,7 @@ describe('Faturas do cartao de credito', () => {
     cy.get('[data-cy=card-submit]').click();
     cy.get('[data-cy=cards-table]').contains('td', cardLabel).should('be.visible');
 
+    cy.backToApp();
     cy.get('[data-cy=tab-transactions]').click();
     // A antiga primeiro: o feed e ordenado, entao quando a de hoje aparecer a antiga ja esta projetada.
     purchase(`Farmacia ${stamp}`, '80.00', iso(past));
@@ -77,7 +78,7 @@ describe('Faturas do cartao de credito', () => {
     cy.get('[data-cy=tx-table]').contains('tr', `Notebook ${stamp}`).should('contain', '300,00').and('contain', 'em 3x');
 
     // Fatura atual: aberta, com a compra de hoje.
-    cy.get('[data-cy=tab-cards]').click();
+    cy.get('[data-cy=tab-invoices]').click();
     openInvoicesUntil(`Notebook ${stamp}`);
     cy.get('[data-cy=invoice-month]').should('contain', '(atual)');
     cy.get('[data-cy=invoice-status]').should('have.attr', 'data-status', 'Open');

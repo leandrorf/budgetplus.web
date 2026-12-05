@@ -20,20 +20,20 @@ describe('Guia de uso', () => {
   });
 
   it('abre a ajuda na primeira visita da tela e lembra o "Entendi"', () => {
-    cy.get('[data-cy=tab-accounts]').click();
-    cy.get('[data-cy=page-help][data-tab=accounts]').should('have.attr', 'data-open', 'true');
-    cy.get('[data-cy=page-help]').should('contain', 'Informe o saldo dela hoje');
+    cy.get('[data-cy=tab-invoices]').click();
+    cy.get('[data-cy=page-help][data-tab=invoices]').should('have.attr', 'data-open', 'true');
+    cy.get('[data-cy=page-help]').should('contain', 'Abra as faturas do cartão');
     cy.get('[data-cy=page-help-close]').click();
     cy.get('[data-cy=page-help]').should('have.attr', 'data-open', 'false');
 
     // De volta à tela (e depois de recarregar): fica recolhida, com o link para abrir.
-    cy.get('[data-cy=tab-cards]').click();
-    cy.get('[data-cy=page-help][data-tab=cards]').should('have.attr', 'data-open', 'true');
-    cy.get('[data-cy=tab-accounts]').click();
-    cy.get('[data-cy=page-help][data-tab=accounts]').should('have.attr', 'data-open', 'false');
+    cy.get('[data-cy=tab-budgets]').click();
+    cy.get('[data-cy=page-help][data-tab=budgets]').should('have.attr', 'data-open', 'true');
+    cy.get('[data-cy=tab-invoices]').click();
+    cy.get('[data-cy=page-help][data-tab=invoices]').should('have.attr', 'data-open', 'false');
     cy.reload();
-    cy.get('[data-cy=tab-accounts]').click();
-    cy.get('[data-cy=page-help][data-tab=accounts]').should('have.attr', 'data-open', 'false');
+    cy.get('[data-cy=tab-invoices]').click();
+    cy.get('[data-cy=page-help][data-tab=invoices]').should('have.attr', 'data-open', 'false');
 
     // O link e o botão Ajuda reabrem.
     cy.get('[data-cy=page-help-open]').click();
@@ -70,6 +70,12 @@ describe('Guia de uso', () => {
       cy.get('[data-cy=start-step-budget]').should('have.attr', 'data-skipped', 'true');
       cy.get('[data-cy=start-skip-budget]').click();
       cy.get('[data-cy=start-step-budget]').should('have.attr', 'data-skipped', 'false');
+    });
+
+    // MSV-4: contas e cartões se cadastram em Minha conta (/conta/).
+    cy.get('[data-cy=start-step-account]').then(($step) => {
+      if ($step.attr('data-done') === 'true') return;
+      cy.get('[data-cy=start-go-account]').should('have.attr', 'href', '/conta/contas');
     });
 
     // "Ir" leva à tela do passo, com a ajuda dela aberta.

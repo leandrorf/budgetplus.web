@@ -34,6 +34,7 @@ describe('Importar extrato e fatura', () => {
     cy.get('[data-cy=accounts-table]').contains('td', accountName).should('be.visible');
 
     // 2) Envio
+    cy.backToApp();
     cy.get('[data-cy=tab-import]').click();
     cy.get('[data-cy=import-account]').find('option').contains(accountName).then(($opt) => {
       cy.get('[data-cy=import-account]').select($opt.val() as string);
@@ -130,6 +131,7 @@ describe('Importar extrato e fatura', () => {
     cy.get('[data-cy=account-submit]').click();
     cy.get('[data-cy=accounts-table]').contains('td', accountName).should('be.visible');
 
+    cy.backToApp();
     cy.get('[data-cy=tab-import]').click();
     cy.get('[data-cy=import-account]').find('option').contains(accountName).then(($opt) => {
       cy.get('[data-cy=import-account]').select($opt.val() as string);
@@ -232,6 +234,7 @@ describe('Importar extrato e fatura', () => {
     cy.get('[data-cy=account-submit]').click();
     cy.get('[data-cy=accounts-table]').contains('td', accountName).should('be.visible');
 
+    cy.backToApp();
     cy.get('[data-cy=tab-budgets]').click();
     cy.get('[data-cy=budget-category]').type(category);
     cy.get('[data-cy=budget-scope]').select('Personal');
@@ -324,6 +327,7 @@ describe('Importar extrato e fatura', () => {
     cy.get('[data-cy=cards-table]').contains('td', cardLabel).should('be.visible');
 
     for (const [scope, amount] of [['Business', '1000'], ['Personal', '500']] as const) {
+      cy.backToApp();
       cy.get('[data-cy=tab-budgets]').click();
       cy.get('[data-cy=budget-category]').type(category);
       cy.get('[data-cy=budget-scope]').select(scope);

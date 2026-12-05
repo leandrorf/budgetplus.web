@@ -80,6 +80,7 @@ describe('Recorrencias (jornada com previsao)', () => {
     cy.get('[data-cy=card-submit]').click();
     cy.get('[data-cy=cards-table]').contains('td', card).should('be.visible');
 
+    cy.backToApp();
     cy.get('[data-cy=tab-budgets]').click();
     cy.get('[data-cy=budget-category]').type(rent);
     cy.get('[data-cy=budget-scope]').select('Personal');

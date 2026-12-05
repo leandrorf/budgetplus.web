@@ -15,6 +15,7 @@ import TableCell from '@mui/material/TableCell';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Typography from '@mui/material/Typography';
+import { ACCOUNT_APP } from '../accountApp';
 import { accountsApi } from '../api/accounts';
 import { ApiError } from '../api/client';
 import type { Account } from '../api/types';
@@ -970,7 +971,7 @@ function ObjectiveItem({
       {o.accountBalanceUnavailable && (
         <Notice severity="warning" dataCy="objective-account-unavailable" sx={{ mb: 1 }}>
           A conta deste objetivo não tem mais saldo informado (ou foi removida): o guardado aparece zerado. Informe o saldo
-          na aba Contas ou volte para os aportes.
+          em <a href={ACCOUNT_APP.accounts}>Minha conta › Contas</a> ou volte para os aportes.
         </Notice>
       )}
 

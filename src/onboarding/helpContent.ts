@@ -6,8 +6,7 @@ export type HelpTab =
   | 'forecast'
   | 'budgets'
   | 'goals'
-  | 'accounts'
-  | 'cards'
+  | 'invoices'
   | 'transactions'
   | 'recurrences'
   | 'import'
@@ -29,7 +28,7 @@ export const HELP: Record<HelpTab, PageHelpContent> = {
     intro: 'O retrato do mês: quanto entrou, quanto saiu e para onde foi o dinheiro, separado em pessoal (PF) e empresa (PJ).',
     steps: [
       'Escolha o período (De e Até) no topo e clique em Aplicar.',
-      'Veja os totais por categoria (com as subcategorias embaixo), por escopo e por meio de pagamento.',
+      'Veja o saldo de hoje de cada conta e os totais por categoria (com as subcategorias embaixo), por escopo e por meio de pagamento.',
       'Com pessoas cadastradas em "para quem", filtre o Resumo por pessoa e veja quanto foi para cada uma.',
       'Um lançamento novo aparece aqui alguns segundos depois de salvo; se não aparecer, clique em Aplicar de novo.',
     ],
@@ -38,7 +37,7 @@ export const HELP: Record<HelpTab, PageHelpContent> = {
   forecast: {
     intro: 'Quanto deve sobrar (ou faltar) nos próximos meses, somando o que já foi lançado, as recorrências e as faturas dos cartões.',
     steps: [
-      'Informe o saldo de hoje de cada conta na aba Contas: sem ele, a conta fica fora do saldo projetado.',
+      'Informe o saldo de cada conta em Contas (Minha conta): sem ele, a conta fica fora do saldo projetado.',
       'Cadastre salário, aluguel e assinaturas em Recorrências para que entrem na projeção.',
       'Compras no cartão entram no mês em que a fatura vence, não no dia da compra.',
     ],
@@ -100,20 +99,12 @@ export const HELP: Record<HelpTab, PageHelpContent> = {
     ],
     tip: 'O que você registra num objetivo não é lançamento: não aparece no Resumo nem nos orçamentos.',
   },
-  accounts: {
-    intro: 'Suas contas: a conta corrente, a poupança, a conta da empresa. Tudo no app pertence a uma conta.',
+  invoices: {
+    intro: 'Os cartões de crédito, com o limite disponível, e as faturas de cada um.',
     steps: [
-      'Crie uma conta com um nome e o escopo: Pessoal (PF) ou Empresa (PJ, com CNPJ opcional).',
-      'Informe o saldo dela hoje (ou numa data passada): a partir dele o app calcula o saldo do dia e a Previsão.',
-      'Depois, cadastre os cartões em Cartões e comece os lançamentos.',
-    ],
-  },
-  cards: {
-    intro: 'Os cartões de crédito e as faturas de cada um.',
-    steps: [
-      'Cadastre o cartão ligado a uma conta, com limite, dia de fechamento e dia de vencimento.',
+      'Cadastre o cartão em Cartões (Minha conta), ligado a uma conta, com limite, dia de fechamento e de vencimento.',
       'Compras no cartão (lançadas ou importadas) caem na fatura certa pelo dia da compra.',
-      'Abra a fatura para conferir com o total do banco e registrar o pagamento.',
+      'Abra as faturas do cartão para conferir com o total do banco e registrar o pagamento.',
     ],
     tip: 'Pagar a fatura não é um gasto novo: o gasto já foi contado em cada compra.',
   },

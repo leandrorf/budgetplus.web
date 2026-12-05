@@ -77,6 +77,7 @@ describe('Recorrencias (jornada do reajuste com previsao)', () => {
     cy.get('[data-cy=account-name]').type(account);
     cy.get('[data-cy=account-submit]').click();
     cy.get('[data-cy=accounts-table]').contains('td', account).should('be.visible');
+    cy.backToApp();
 
     // Antes: o gasto PF previsto do mes que vem e do seguinte.
     const before: Before = {};

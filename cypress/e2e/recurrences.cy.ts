@@ -27,6 +27,7 @@ describe('Recorrencias', () => {
     cy.get('[data-cy=accounts-table]').contains('td', account).should('be.visible');
 
     // Cadastro: gasto mensal no Pix, comecando ha 20 dias.
+    cy.backToApp();
     cy.get('[data-cy=tab-recurrences]').click();
     cy.get('[data-cy=rec-account]').select(account);
     cy.get('[data-cy=rec-payment-method]').select('Pix');

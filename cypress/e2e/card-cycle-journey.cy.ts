@@ -31,7 +31,7 @@ describe('Cartoes: jornada da troca de ciclo', () => {
     const [oldPurchase, newPurchase] = [`Antes da troca ${stamp}`, `Na fatura da troca ${stamp}`];
     const row = () => cy.contains('[data-cy=card-row]', card);
     const openInvoices = () => {
-      cy.get('[data-cy=tab-cards]').click();
+      cy.get('[data-cy=tab-invoices]').click();
       row().find('[data-cy=card-invoices]').click();
       cy.get('[data-cy=invoice-figures]').should('exist');
     };
@@ -87,6 +87,7 @@ describe('Cartoes: jornada da troca de ciclo', () => {
     cy.get('[data-cy=card-submit]').click();
     row().should('exist');
 
+    cy.backToApp();
     const buy = (description: string, date: Date, amount: string) => {
       cy.get('[data-cy=tab-transactions]').click();
       cy.get('[data-cy=tx-account]').select(account);
@@ -108,16 +109,14 @@ describe('Cartoes: jornada da troca de ciclo', () => {
     cy.get('[data-cy=payment-submit]').click();
     cy.get('[data-cy=invoice-status]', { timeout: 30_000 }).should('have.attr', 'data-status', 'Paid');
 
-    // Troca o ciclo pela tela (fecha 25, vence 5) a partir da fatura sugerida, e o limite de 5.000 para 8.000.
+    // Troca o ciclo pela tela (fecha 25, vence 5) a partir da fatura sugerida, e o limite de 5.000 para 8.000, em
+    // Minha conta > Cartoes (/conta/cartoes, MSV-4).
     cy.get('[data-cy=invoices-back]').click();
-    // Nada mais em aberto (a fatura foi paga): o disponivel passa a ser o limite novo.
+    cy.get('[data-cy=tab-cards]').click();
     row().find('[data-cy=card-edit-open]').click();
     cy.get('[data-cy=card-edit-limit]').clear().type('8000');
     cy.get('[data-cy=card-edit-save]').click();
     cy.get('[data-cy=card-notice]').should('contain', 'atualizado');
-    row().find('[data-cy=card-available]').should(($cell) => {
-      expect(parse($cell.text())).to.be.closeTo(8000, 0.005);
-    });
     cy.get('[data-cy=card-edit-closing]').clear().type('25');
     cy.get('[data-cy=card-edit-due]').clear().type('5');
     cy.get('[data-cy=card-edit-from]').invoke('val').then((value) => {
@@ -129,6 +128,13 @@ describe('Cartoes: jornada da troca de ciclo', () => {
       cy.get('[data-cy=card-edit-preview]').should('contain', `a ${closing}`).and('contain', `vence ${due}`);
       cy.get('[data-cy=card-edit-cycle-save]').click();
       cy.get('[data-cy=card-notice]').should('contain', 'Ciclo de');
+
+      // Nada mais em aberto (a fatura foi paga): na aba Faturas, o disponivel passa a ser o limite novo.
+      cy.backToApp();
+      cy.get('[data-cy=tab-invoices]').click();
+      row().find('[data-cy=card-available]').should(($cell) => {
+        expect(parse($cell.text())).to.be.closeTo(8000, 0.005);
+      });
 
       // Uma compra no dia 20 do mes do primeiro fechamento novo cai na fatura da troca.
       buy(newPurchase, new Date(y, m - 2, 20), '60');

@@ -22,6 +22,7 @@ describe('Gasto pessoal (PF) com Pix', () => {
     cy.get('[data-cy=accounts-table]').contains('td', accountName).should('be.visible');
 
     // 2) Registra um gasto pago com Pix nessa conta
+    cy.backToApp();
     cy.get('[data-cy=tab-transactions]').click();
     cy.get('[data-cy=tx-account]').select(accountName);
     cy.get('[data-cy=tx-payment-method]').select('Pix');

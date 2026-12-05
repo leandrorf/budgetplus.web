@@ -36,6 +36,7 @@ import { GettingStarted } from './onboarding/GettingStarted';
 import { guideStore } from './onboarding/guideStorage';
 import { PageHelp } from './onboarding/PageHelp';
 import { APP_NAME, APP_VERSION } from './appVersion';
+import { ACCOUNT_APP } from './accountApp';
 
 /** NTF-8: token do link de confirmação do e-mail, guardado até o login terminar. */
 const PENDING_EMAIL_TOKEN = 'expense.pendingEmailToken';
@@ -46,10 +47,9 @@ import { SummaryView } from './views/SummaryView';
 // barra e o Resumo (a tela de entrada).
 const DeleteAccountView = lazy(() => import('./views/DeleteAccountView').then((m) => ({ default: m.DeleteAccountView })));
 const AccountingExportView = lazy(() => import('./views/AccountingExportView').then((m) => ({ default: m.AccountingExportView })));
-const AccountsView = lazy(() => import('./views/AccountsView').then((m) => ({ default: m.AccountsView })));
 const BudgetsView = lazy(() => import('./views/BudgetsView').then((m) => ({ default: m.BudgetsView })));
 const CategoriesView = lazy(() => import('./views/CategoriesView').then((m) => ({ default: m.CategoriesView })));
-const CardsView = lazy(() => import('./views/CardsView').then((m) => ({ default: m.CardsView })));
+const CardInvoicesView = lazy(() => import('./views/CardInvoicesView').then((m) => ({ default: m.CardInvoicesView })));
 const ForecastView = lazy(() => import('./views/ForecastView').then((m) => ({ default: m.ForecastView })));
 const GoalsView = lazy(() => import('./views/GoalsView').then((m) => ({ default: m.GoalsView })));
 const ImportView = lazy(() => import('./views/ImportView').then((m) => ({ default: m.ImportView })));
@@ -64,8 +64,7 @@ type Tab =
   | 'forecast'
   | 'budgets'
   | 'goals'
-  | 'accounts'
-  | 'cards'
+  | 'invoices'
   | 'transactions'
   | 'recurrences'
   | 'import'
@@ -75,8 +74,11 @@ type Tab =
   // BETA-6: tela fora da barra, aberta pelo botão "Excluir conta".
   | 'delete-account';
 
-/** Abas na ordem da barra; o `data-cy` de cada uma é `tab-<valor>`. */
-const TABS: { value: Tab; label: string }[] = [
+/**
+ * Abas na ordem da barra; o `data-cy` de cada uma é `tab-<valor>`. Contas e Cartões são links para Minha conta
+ * (MSV-4: o cadastro fica no budgetplus.account.web, em /conta/, que usa os mesmos `data-cy` nas suas abas).
+ */
+const TABS: ({ value: Tab; label: string; href?: undefined } | { value: 'accounts' | 'cards'; label: string; href: string })[] = [
   { value: 'summary', label: 'Resumo' },
   { value: 'forecast', label: 'Previsão' },
   { value: 'transactions', label: 'Lançamentos' },
@@ -85,8 +87,9 @@ const TABS: { value: Tab; label: string }[] = [
   { value: 'categories', label: 'Categorias' },
   { value: 'budgets', label: 'Orçamentos' },
   { value: 'goals', label: 'Metas' },
-  { value: 'accounts', label: 'Contas' },
-  { value: 'cards', label: 'Cartões' },
+  { value: 'invoices', label: 'Faturas' },
+  { value: 'accounts', label: 'Contas', href: ACCOUNT_APP.accounts },
+  { value: 'cards', label: 'Cartões', href: ACCOUNT_APP.cards },
   { value: 'accounting', label: 'Contador' },
   { value: 'tax', label: 'Imposto de renda' },
 ];
@@ -111,7 +114,7 @@ export function App() {
   const [tab, setTab] = useState<Tab>('summary');
   // REC-10: lançamento escolhido em "repetir todo mês", que abre a aba Recorrências preenchida.
   const [repeatFrom, setRepeatFrom] = useState<Transaction | null>(null);
-  // NTF-3: fatura que um aviso pediu para abrir na aba Cartões.
+  // NTF-3: fatura que um aviso pediu para abrir na aba Faturas.
   const [invoiceTarget, setInvoiceTarget] = useState<{ cardId: string; dueMonth: string } | null>(null);
   // RCN-6: lançamento que a conferência da fatura mandou editar.
   const [editTarget, setEditTarget] = useState<string | null>(null);
@@ -145,7 +148,7 @@ export function App() {
   function openReminder(r: Reminder) {
     if ((r.kind === 'InvoiceDue' || r.kind === 'InvoiceOverdue') && r.cardId && r.dueMonth) {
       setInvoiceTarget({ cardId: r.cardId, dueMonth: r.dueMonth });
-      changeTab('cards');
+      changeTab('invoices');
     } else if (r.kind === 'Budget') {
       changeTab('budgets');
     } else if (r.kind === 'MonthlyGoal' || r.kind === 'SavingsObjective') {
@@ -337,16 +340,21 @@ export function App() {
           <Tabs
             component="nav"
             value={TABS.some((t) => t.value === tab) ? tab : false}
-            onChange={(_, value: Tab) => changeTab(value)}
+            // Contas e Cartões são links: o navegador segue o href, sem trocar de aba aqui.
+            onChange={(_, value: string) => TABS.some((t) => t.value === value && !t.href) && changeTab(value as Tab)}
             variant="scrollable"
             scrollButtons="auto"
             allowScrollButtonsMobile
             aria-label="Telas"
             sx={{ flex: { xs: '1 1 100%', md: '1 1 0%' }, minWidth: 0, order: { xs: 2, md: 1 } }}
           >
-            {TABS.map((t) => (
-              <Tab key={t.value} value={t.value} label={t.label} data-cy={`tab-${t.value}`} />
-            ))}
+            {TABS.map((t) =>
+              t.href ? (
+                <Tab key={t.value} value={t.value} label={t.label} data-cy={`tab-${t.value}`} component="a" href={t.href} />
+              ) : (
+                <Tab key={t.value} value={t.value} label={t.label} data-cy={`tab-${t.value}`} />
+              ),
+            )}
           </Tabs>
           <Stack
             direction="row"
@@ -361,6 +369,9 @@ export function App() {
             <Box component="span" data-cy="session-active" title={user?.sub ?? ''} sx={{ display: { xs: 'none', sm: 'inline' } }}>
               {user?.scope?.includes('expenses.write') ? '✎ ' : ''}sessão ativa
             </Box>
+            <Button data-cy="profile" color="inherit" href={ACCOUNT_APP.profile} title="Nome completo, CPF e moeda padrão, em Minha conta">
+              Perfil
+            </Button>
             <Button
               data-cy="account-security"
               color="inherit"
@@ -443,9 +454,8 @@ export function App() {
           {tab === 'categories' && <CategoriesView />}
           {tab === 'budgets' && <BudgetsView />}
           {tab === 'goals' && <GoalsView />}
-          {tab === 'accounts' && <AccountsView />}
-          {tab === 'cards' && (
-            <CardsView
+          {tab === 'invoices' && (
+            <CardInvoicesView
               openInvoice={invoiceTarget}
               onInvoiceOpened={() => setInvoiceTarget(null)}
               onEditTransaction={(id) => {

@@ -56,6 +56,7 @@ describe('Saldo projetado na previsao', () => {
     row().find('[data-cy=account-balance]').should('contain', '—');
 
     // Antes: saldo PJ projetado deste mes e do seguinte.
+    cy.backToApp();
     openForecast();
     cy.get('[data-cy=forecast-balance-notice]').should('contain', 'sem saldo informado');
     readBalance(currentMonth).as('currentBefore');
@@ -70,6 +71,7 @@ describe('Saldo projetado na previsao', () => {
     row().find('[data-cy=account-balance-value]').should('contain', '1.000,00').and('contain', `em ${pad(today.getDate())}/`);
     row().find('[data-cy=account-balance-edit]').should('have.text', 'alterar');
 
+    cy.backToApp();
     cy.get('[data-cy=tab-transactions]').click();
     cy.get('[data-cy=tx-account]').select(account);
     cy.get('[data-cy=tx-payment-method]').select('Pix');
@@ -89,6 +91,7 @@ describe('Saldo projetado na previsao', () => {
     cy.get('[data-cy=tab-accounts]').click();
     row().find('[data-cy=account-balance-clear]').click();
     row().find('[data-cy=account-balance-value]').should('not.exist');
+    cy.backToApp();
     openForecast();
     cy.get<number>('@currentBefore').then((before) => waitForBalance(currentMonth, before));
   });
