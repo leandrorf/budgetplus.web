@@ -35,10 +35,15 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
   }
 
   const text = await response.text();
-  const data = text ? JSON.parse(text) : undefined;
+  const data = parseJson(text);
 
   if (!response.ok) {
     throw problemOf(response, data);
+  }
+
+  // Sucesso com corpo que nao e JSON: o endereco da API caiu em outra coisa (ex.: o index.html da propria SPA).
+  if (data === NOT_JSON) {
+    throw new ApiError(response.status, 'invalid_response', 'Resposta inesperada do servidor. Tente de novo em instantes.');
   }
 
   return data as T;
@@ -48,16 +53,35 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
 export async function apiDownload(path: string): Promise<Blob> {
   const response = await authorizedFetch(path);
   if (!response.ok) {
-    const text = await response.text();
-    throw problemOf(response, text ? JSON.parse(text) : undefined);
+    throw problemOf(response, parseJson(await response.text()));
   }
 
   return response.blob();
 }
 
+const NOT_JSON = Symbol('not-json');
+
+/** Corpo vazio vira `undefined`; corpo que nao e JSON (pagina de erro do proxy, texto puro) vira `NOT_JSON`. */
+function parseJson(text: string): unknown {
+  if (!text) return undefined;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return NOT_JSON;
+  }
+}
+
 function problemOf(response: Response, data: unknown): ApiError {
-  const { title, detail, ...extensions } = (data ?? {}) as ProblemDetails;
-  return new ApiError(response.status, title ?? 'error', detail ?? response.statusText, extensions);
+  const problem = data !== null && typeof data === 'object' ? (data as ProblemDetails) : {};
+  const { title, detail, ...extensions } = problem;
+  return new ApiError(response.status, title ?? 'error', detail ?? fallbackMessage(response), extensions);
+}
+
+/** Sem ProblemDetails (erro do proxy, corpo vazio). Com HTTP/2 o `statusText` vem vazio, entao nao serve de mensagem. */
+function fallbackMessage(response: Response): string {
+  return response.status >= 500
+    ? `O servidor não respondeu como esperado (HTTP ${response.status}). Tente de novo em instantes.`
+    : `A requisição falhou (HTTP ${response.status}).`;
 }
 
 async function authorizedFetch(path: string, options: RequestInit = {}): Promise<Response> {
