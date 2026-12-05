@@ -23,6 +23,7 @@ describe('Renomear ou juntar categorias', () => {
     cy.get('[data-cy=account-submit]').click();
     cy.get('[data-cy=accounts-table]').contains('td', account).should('be.visible');
 
+    cy.backToApp();
     cy.get('[data-cy=tab-transactions]').click();
     for (const [description, category] of [[`A ${stamp}`, oldCategory], [`B ${stamp}`, oldCategory], [`C ${stamp}`, newCategory]]) {
       cy.get('[data-cy=tx-account]').select(account);

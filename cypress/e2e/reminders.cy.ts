@@ -58,6 +58,7 @@ describe('Avisos de vencimento', () => {
     cy.get('[data-cy=card-submit]').click();
     cy.get('[data-cy=cards-table]').contains('td', card).should('be.visible');
 
+    cy.backToApp();
     cy.get('[data-cy=tab-transactions]').click();
     cy.get('[data-cy=tx-account]').select(account);
     cy.get('[data-cy=tx-payment-method]').select('CreditCard');
@@ -134,6 +135,7 @@ describe('Avisos de vencimento', () => {
       cy.get('[data-cy=account-submit]').click();
       cy.get('[data-cy=accounts-table]').contains('td', account).should('be.visible');
 
+      cy.backToApp();
       cy.get('[data-cy=tab-recurrences]').click();
       cy.get('[data-cy=rec-account]').select(account);
       cy.get('[data-cy=rec-payment-method]').select('Pix');
@@ -172,6 +174,7 @@ describe('Avisos de vencimento', () => {
     cy.get('[data-cy=account-submit]').click();
     cy.get('[data-cy=accounts-table]').contains('td', account).should('be.visible');
 
+    cy.backToApp();
     cy.get('[data-cy=tab-recurrences]').click();
     cy.get('[data-cy=rec-account]').select(account);
     cy.get('[data-cy=rec-payment-method]').select('Pix');
@@ -210,6 +213,7 @@ describe('Avisos de vencimento', () => {
     cy.get('[data-cy=account-submit]').click();
     cy.get('[data-cy=accounts-table]').contains('td', account).should('be.visible');
 
+    cy.backToApp();
     cy.get('[data-cy=tab-budgets]').click();
     cy.get('[data-cy=budget-category]').type(category);
     cy.get('[data-cy=budget-scope]').select('Personal');

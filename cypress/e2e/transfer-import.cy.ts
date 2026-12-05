@@ -42,6 +42,7 @@ describe('Transferencia na importacao de extrato', () => {
       cy.get('[data-cy=account-submit]').click();
       cy.get('[data-cy=accounts-table]').contains('td', name).should('be.visible');
     }
+    cy.backToApp();
 
     // 1) Extrato da corrente: a aplicacao vem como transferencia; escolhida a reserva, nada fica sem categoria.
     preview(checking, statement(stamp, [

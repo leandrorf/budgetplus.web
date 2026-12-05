@@ -10,6 +10,7 @@ import { budgetsApi } from '../api/budgets';
 import { recurrencesApi } from '../api/recurrences';
 import { transactionsApi } from '../api/transactions';
 import type { HelpTab } from './helpContent';
+import { ACCOUNT_APP } from '../accountApp';
 import type { GuideStore } from './guideStorage';
 
 type StepId = 'account' | 'balance' | 'card' | 'transaction' | 'recurrence' | 'budget';
@@ -18,19 +19,20 @@ interface Step {
   id: StepId;
   title: string;
   why: string;
-  tab: HelpTab;
+  /** Onde o passo se faz: uma aba daqui ou uma tela de Minha conta (/conta/, MSV-4). */
+  go: { tab: HelpTab } | { href: string };
   /** Pode ser pulado (nem todo mundo usa cartão, por exemplo). */
   optional?: boolean;
 }
 
 /** GUIA (ADR-0002): a ordem que faz o resto do app ter sentido. */
 const STEPS: Step[] = [
-  { id: 'account', title: 'Cadastre uma conta', why: 'Tudo no app pertence a uma conta: a corrente, a poupança, a da empresa.', tab: 'accounts' },
-  { id: 'balance', title: 'Informe o saldo de hoje', why: 'Com ele, o app mostra o saldo do dia e projeta os próximos meses.', tab: 'accounts' },
-  { id: 'card', title: 'Cadastre seu cartão de crédito', why: 'Com fechamento e vencimento, cada compra cai na fatura certa.', tab: 'cards', optional: true },
-  { id: 'transaction', title: 'Lance seu primeiro gasto', why: 'Um gasto do dia a dia, com categoria. Ou importe o extrato do banco.', tab: 'transactions' },
-  { id: 'recurrence', title: 'Cadastre o que se repete', why: 'Salário, aluguel e assinaturas entram sozinhos na Previsão.', tab: 'recurrences', optional: true },
-  { id: 'budget', title: 'Crie um orçamento', why: 'Um limite por mês para uma categoria; o app avisa antes de estourar.', tab: 'budgets', optional: true },
+  { id: 'account', title: 'Cadastre uma conta', why: 'Tudo no app pertence a uma conta: a corrente, a poupança, a da empresa.', go: { href: ACCOUNT_APP.accounts } },
+  { id: 'balance', title: 'Informe o saldo de hoje', why: 'Com ele, o app mostra o saldo do dia e projeta os próximos meses.', go: { href: ACCOUNT_APP.accounts } },
+  { id: 'card', title: 'Cadastre seu cartão de crédito', why: 'Com fechamento e vencimento, cada compra cai na fatura certa.', go: { href: ACCOUNT_APP.cards }, optional: true },
+  { id: 'transaction', title: 'Lance seu primeiro gasto', why: 'Um gasto do dia a dia, com categoria. Ou importe o extrato do banco.', go: { tab: 'transactions' } },
+  { id: 'recurrence', title: 'Cadastre o que se repete', why: 'Salário, aluguel e assinaturas entram sozinhos na Previsão.', go: { tab: 'recurrences' }, optional: true },
+  { id: 'budget', title: 'Crie um orçamento', why: 'Um limite por mês para uma categoria; o app avisa antes de estourar.', go: { tab: 'budgets' }, optional: true },
 ];
 
 type Done = Record<StepId, boolean>;
@@ -138,7 +140,12 @@ export function GettingStarted({ store, onGo, onDismiss }: { store: GuideStore; 
                     </Button>
                   )}
                   {!isSkipped && (
-                    <Button size="small" variant={isNext ? 'contained' : 'text'} data-cy={`start-go-${s.id}`} onClick={() => onGo(s.tab)}>
+                    <Button
+                      size="small"
+                      variant={isNext ? 'contained' : 'text'}
+                      data-cy={`start-go-${s.id}`}
+                      {...('href' in s.go ? { href: s.go.href } : { onClick: () => onGo((s.go as { tab: HelpTab }).tab) })}
+                    >
                       Ir
                     </Button>
                   )}

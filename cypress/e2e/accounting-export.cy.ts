@@ -26,6 +26,7 @@ describe('Exportacao contabil', () => {
     cy.get('[data-cy=accounts-table]').contains('td', accountName).should('be.visible');
 
     cy.intercept('GET', '**/api/transactions/accounting-export/preview*').as('preview');
+    cy.backToApp();
     cy.get('[data-cy=tab-accounting]').click();
     cy.get('[data-cy=accounting-month]').should('have.value', previousMonth);
     cy.wait('@preview').its('request.url').should('include', `month=${previousMonth}`);

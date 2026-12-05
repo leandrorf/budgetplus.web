@@ -31,6 +31,7 @@ describe('Recorrencias: valores e reajuste', () => {
     cy.get('[data-cy=accounts-table]').contains('td', account).should('be.visible');
 
     // Cadastro com reajuste anual de 5% no mes de hoje (o padrao e o mes do inicio).
+    cy.backToApp();
     cy.get('[data-cy=tab-recurrences]').click();
     cy.get('[data-cy=rec-account]').select(account);
     cy.get('[data-cy=rec-payment-method]').select('Boleto');
@@ -88,6 +89,7 @@ describe('Recorrencias: valores e reajuste', () => {
     cy.get('[data-cy=account-submit]').click();
     cy.get('[data-cy=accounts-table]').contains('td', account).should('be.visible');
 
+    cy.backToApp();
     cy.get('[data-cy=tab-recurrences]').click();
     cy.get('[data-cy=rec-account]').select(account);
     cy.get('[data-cy=rec-payment-method]').select('Boleto');

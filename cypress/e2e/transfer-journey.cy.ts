@@ -1,7 +1,7 @@
 import { appToday } from '../support/appDate';
 
 // TRF-6 (ADR-0016): a jornada da transferencia entre contas, pelas telas. Uma corrente e uma reserva PF e uma conta PJ,
-// com saldo informado. Transferir 1.000 da corrente para a reserva muda o saldo hoje das duas (aba Contas) e nao mexe
+// com saldo informado. Transferir 1.000 da corrente para a reserva muda o saldo hoje das duas (no Resumo) e nao mexe
 // no Resumo, na meta do mes nem no resultado da previsao. Transferir 3.000 de pro-labore da PJ para a PF sobe o
 // resultado do PF e desce o do PJ na previsao, com o total igual. Excluidas as duas, tudo volta. O demo acumula dados
 // de outras specs: a jornada compara cada numero com ele mesmo antes da transferencia.
@@ -63,14 +63,13 @@ describe('Jornada da transferencia entre contas', () => {
 
   const row = (name: string) => cy.contains('[data-cy=account-row]', name);
 
-  /** Reabre a aba Contas ate o saldo hoje da conta chegar a `expected` (so os digitos: "0,00" nao casa com "1.000,00"). */
+  /** Recarrega o Resumo ate o saldo hoje da conta chegar a `expected` (so os digitos: "0,00" nao casa com "1.000,00"). */
   const waitForToday = (name: string, expected: string, attempts = 30): void => {
-    row(name).then(($row) => {
+    cy.get(`[data-cy=summary-balance][data-account="${name}"]`).then(($row) => {
       if ($row.find('[data-cy=account-balance-today]').text().replace(/[^\d,.-]/g, '') === expected) return;
       if (attempts <= 1) throw new Error(`O saldo hoje de "${name}" nao chegou a ${expected} (projecao atrasada?).`);
       cy.wait(1_000);
-      cy.get('[data-cy=tab-summary]').click();
-      cy.get('[data-cy=tab-accounts]').click();
+      cy.get('[data-cy=summary-apply]').click();
       waitForToday(name, expected, attempts - 1);
     });
   };
@@ -105,12 +104,13 @@ describe('Jornada da transferencia entre contas', () => {
       cy.get('[data-cy=account-balance-date]').clear().type(yesterdayIso);
       cy.get('[data-cy=account-balance-save]').click();
     }
+    cy.backToApp();
     waitForToday(checking, '5.000,00');
 
     numbers().then((before) => {
       // 1) Corrente -> reserva (mesmo escopo): so os saldos das duas contas mudam.
       transfer(checking, reserve, '1000', `Reserva ${stamp}`);
-      cy.get('[data-cy=tab-accounts]').click();
+      cy.get('[data-cy=tab-summary]').click();
       waitForToday(checking, '4.000,00');
       waitForToday(reserve, '1.000,00');
       numbers().then((after) => expect(after, 'Resumo, meta e previsao no mesmo escopo').to.deep.equal(before));
@@ -140,7 +140,7 @@ describe('Jornada da transferencia entre contas', () => {
         (n) => n.personal === before.personal && n.business === before.business,
         'O resultado voltar ao de antes',
       );
-      cy.get('[data-cy=tab-accounts]').click();
+      cy.get('[data-cy=tab-summary]').click();
       waitForToday(checking, '5.000,00');
       waitForToday(reserve, '0,00');
       waitForToday(company, '20.000,00');

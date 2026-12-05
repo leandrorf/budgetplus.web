@@ -66,6 +66,7 @@ describe('Pagamento de fatura no extrato importado', () => {
     cy.get('[data-cy=cards-table]').contains('td', cardLabel).should('be.visible');
 
     // Previa: a linha "PAG FATURA" ja vem como pagamento da fatura do cartao da conta.
+    cy.backToApp();
     cy.get('[data-cy=tab-import]').click();
     cy.get('[data-cy=import-account]').find('option').contains(accountName).then(($opt) => {
       cy.get('[data-cy=import-account]').select($opt.val() as string);
@@ -94,7 +95,7 @@ describe('Pagamento de fatura no extrato importado', () => {
 
     // Fatura do cartao: o pagamento aparece (a projecao chega em alguns segundos).
     const openUntilPaid = (attempts = 30) => {
-      cy.get('[data-cy=tab-cards]').click();
+      cy.get('[data-cy=tab-invoices]').click();
       cy.get('[data-cy=cards-table]').contains('tr', cardLabel).find('[data-cy=card-invoices]').click();
       cy.get('[data-cy=invoice-month]').should('be.visible');
       goToInvoice(month);

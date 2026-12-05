@@ -28,6 +28,7 @@ describe('Exportacao contabil (jornada PJ e PF)', () => {
     if (taxId) cy.get('[data-cy=account-taxid]').type(taxId);
     cy.get('[data-cy=account-submit]').click();
     cy.get('[data-cy=accounts-table]').contains('td', name).should('be.visible');
+    cy.backToApp();
   };
 
   const createCard = (account: string, card: string) => {
@@ -40,6 +41,7 @@ describe('Exportacao contabil (jornada PJ e PF)', () => {
     cy.get('[data-cy=card-due]').clear().type('17');
     cy.get('[data-cy=card-submit]').click();
     cy.get('[data-cy=cards-table]').contains('td', card).should('be.visible');
+    cy.backToApp();
   };
 
   const expense = (account: string, description: string, amount: string, card?: string, installments = 1) => {
@@ -63,7 +65,7 @@ describe('Exportacao contabil (jornada PJ e PF)', () => {
   // A fatura le a projecao do reporting, que recebe a compra alguns segundos depois: volta e reabre
   // ate a compra aparecer.
   const openInvoiceWith = (card: string, description: string, attempts = 30) => {
-    cy.get('[data-cy=tab-cards]').click();
+    cy.get('[data-cy=tab-invoices]').click();
     cy.get('[data-cy=cards-table]').contains('tr', card).find('[data-cy=card-invoices]').click();
     cy.get('[data-cy=invoice-month]').should('be.visible');
     cy.get('[data-cy=invoices]').then(($section) => {

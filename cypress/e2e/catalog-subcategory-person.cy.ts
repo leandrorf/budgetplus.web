@@ -40,6 +40,7 @@ describe('Cadastro de categorias, subcategoria e para quem', () => {
     cy.get('[data-cy=accounts-table]').contains('td', accountName).should('be.visible');
 
     // 3) Lancamento com subcategoria e para quem
+    cy.backToApp();
     cy.get('[data-cy=tab-transactions]').click();
     cy.get('[data-cy=tx-account]').select(accountName);
     cy.get('[data-cy=tx-payment-method]').select('Pix');

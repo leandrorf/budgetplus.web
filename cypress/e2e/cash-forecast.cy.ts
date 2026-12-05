@@ -75,6 +75,7 @@ describe('Previsao de caixa', () => {
     cy.get('[data-cy=cards-table]').contains('td', cardLabel).should('be.visible');
 
     // Antes: os valores de hoje (PF) dos meses que vao mudar.
+    cy.backToApp();
     openForecast('personal');
     cy.get('[data-cy=forecast-notice]').should('contain', 'já está lançado');
     cy.get('[data-cy=forecast-row]').should('have.length', 6);

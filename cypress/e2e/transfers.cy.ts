@@ -27,6 +27,7 @@ describe('Transferencia entre contas', () => {
       cy.get('[data-cy=accounts-table]').contains('td', name).should('be.visible');
     }
 
+    cy.backToApp();
     cy.get('[data-cy=tab-transactions]').click();
     cy.get('[data-cy=tx-account]').select(checking);
     cy.get('[data-cy=tx-type]').select('Transfer');

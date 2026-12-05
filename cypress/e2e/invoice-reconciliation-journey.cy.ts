@@ -35,7 +35,7 @@ describe('Fatura: conferencia com o arquivo do banco (jornada)', () => {
 
     const group = (name: string) => cy.get(`[data-cy=reconciliation-group][data-group=${name}]`);
     const openInvoice = () => {
-      cy.get('[data-cy=tab-cards]').click();
+      cy.get('[data-cy=tab-invoices]').click();
       cy.contains('[data-cy=cards-table] tr', card).find('[data-cy=card-invoices]').click();
     };
     const uploadBankFile = () => {
@@ -58,6 +58,7 @@ describe('Fatura: conferencia com o arquivo do banco (jornada)', () => {
     cy.get('[data-cy=cards-table]').contains('td', card).should('be.visible');
 
     // Tres compras no cartao, hoje (caem na fatura atual).
+    cy.backToApp();
     cy.get('[data-cy=tab-transactions]').click();
     const buy = (description: string, amount: string, installments?: string) => {
       cy.get('[data-cy=tx-account]').select(account);

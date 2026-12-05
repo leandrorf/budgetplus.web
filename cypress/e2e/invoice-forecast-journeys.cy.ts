@@ -42,6 +42,7 @@ describe('Fatura e previsao de caixa (PF e PJ)', () => {
     cy.get('[data-cy=card-due]').clear().type(String(due));
     cy.get('[data-cy=card-submit]').click();
     cy.get('[data-cy=cards-table]').contains('td', card).should('be.visible');
+    cy.backToApp();
   };
 
   const cardPurchase = (account: string, card: string, description: string, amount: string, date: string, installments = 1) => {
@@ -91,7 +92,7 @@ describe('Fatura e previsao de caixa (PF e PJ)', () => {
 
   // ---- Faturas ----
   const openInvoices = (card: string) => {
-    cy.get('[data-cy=tab-cards]').click();
+    cy.get('[data-cy=tab-invoices]').click();
     cy.get('[data-cy=cards-table]').contains('tr', card).find('[data-cy=card-invoices]').click();
     cy.get('[data-cy=invoice-month]').should('be.visible');
   };

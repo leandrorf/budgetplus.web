@@ -11,6 +11,7 @@ import TableRow from '@mui/material/TableRow';
 import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
 import Paper from '@mui/material/Paper';
+import { ACCOUNT_APP } from '../accountApp';
 import { ApiError } from '../api/client';
 import { goalsApi, type MonthlyGoal } from '../api/goals';
 import { forecastApi, type CashForecast, type MonthFlow } from '../api/reports';
@@ -123,7 +124,11 @@ export function ForecastView() {
           {forecast.accountsWithoutBalance === 1
             ? '1 conta ativa está sem saldo informado e fica fora do saldo projetado.'
             : `${forecast.accountsWithoutBalance} contas ativas estão sem saldo informado e ficam fora do saldo projetado.`}{' '}
-          Informe o saldo na aba Contas.
+          Informe o saldo em{' '}
+          <a href={ACCOUNT_APP.accounts} data-cy="forecast-balance-inform">
+            Minha conta › Contas
+          </a>
+          .
         </Notice>
       )}
 

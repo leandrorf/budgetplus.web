@@ -32,6 +32,7 @@ describe('Fatura: conferir pelo total do banco', () => {
     cy.get('[data-cy=card-submit]').click();
     cy.get('[data-cy=cards-table]').contains('td', card).should('be.visible');
 
+    cy.backToApp();
     cy.get('[data-cy=tab-transactions]').click();
     cy.get('[data-cy=tx-account]').select(account);
     cy.get('[data-cy=tx-payment-method]').select('CreditCard');
@@ -44,7 +45,7 @@ describe('Fatura: conferir pelo total do banco', () => {
     cy.get('[data-cy=tx-table]').contains('td', purchase).should('be.visible');
 
     // Abre a fatura que tem a compra (a projecao leva um instante).
-    cy.get('[data-cy=tab-cards]').click();
+    cy.get('[data-cy=tab-invoices]').click();
     cy.contains('[data-cy=cards-table] tr', card).find('[data-cy=card-invoices]').click();
     // A compra de hoje esta na fatura atual, onde a tela abre; a projecao leva um instante.
     const findPurchase = (attempts = 20) => {
@@ -81,7 +82,7 @@ describe('Fatura: conferir pelo total do banco', () => {
     cy.get('[data-cy=tx-date]').clear().type(iso);
     cy.get('[data-cy=tx-submit]').click();
     cy.get('[data-cy=tx-table]').contains('td', `${purchase} extra`).should('be.visible');
-    cy.get('[data-cy=tab-cards]').click();
+    cy.get('[data-cy=tab-invoices]').click();
     const waitChanged = (attempts = 20) => {
       cy.contains('[data-cy=cards-table] tr', card).find('[data-cy=card-invoices]').click();
       cy.get('[data-cy=invoice-figures]').should('exist');

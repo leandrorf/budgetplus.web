@@ -33,6 +33,7 @@ describe('Gasto empresarial (PJ) no cartao de credito', () => {
 
     // 3) Gasto no cartao. O rotulo "Cartao de credito" vem do catalogo do accounts,
     //    mas o valor enviado e o code canonico "CreditCard" (contrato unico ponta a ponta).
+    cy.backToApp();
     cy.get('[data-cy=tab-transactions]').click();
     cy.get('[data-cy=tx-account]').select(accountName);
     cy.get('[data-cy=tx-payment-method]').select('Cartao de credito');

@@ -41,6 +41,7 @@ describe('Regras de categorizacao', () => {
     cy.get('[data-cy=accounts-table]').contains('td', account).should('be.visible');
 
     // 1) Lancamento antigo, antes da regra.
+    cy.backToApp();
     cy.get('[data-cy=tab-transactions]').click();
     cy.get('[data-cy=tx-account]').select(account);
     cy.get('[data-cy=tx-payment-method]').select('Pix');

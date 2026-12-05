@@ -33,6 +33,13 @@ Cypress.Commands.add('login', (email: string, password: string) => {
   );
 });
 
+// MSV-4 (ADR-0035 do budgetplus.api): contas e cartoes se cadastram em /conta/ (budgetplus.account.web), aberto
+// pelas abas Contas e Cartoes, que la tem os mesmos data-cy. Depois, a spec volta para a SPA principal por aqui.
+Cypress.Commands.add('backToApp', () => {
+  cy.visit('/');
+  cy.get('[data-cy=session-active]', { timeout: 20_000 }).should('be.visible');
+});
+
 // EVT-3: o Resumo le a projecao do reporting, que recebe o lancamento alguns segundos depois
 // (margem do feed do transactions + polling do worker). Recarrega o Resumo (botao Aplicar) ate o
 // texto aparecer no bloco, em vez de esperar um tempo fixo.
@@ -84,6 +91,8 @@ declare global {
     interface Chainable {
       /** Autentica o usuario via fluxo OAuth2 + PKCE pela UI, com cache de sessao. */
       login(email: string, password: string): Chainable<void>;
+      /** Volta de /conta/ (Minha conta) para a SPA principal, com a sessao aberta. */
+      backToApp(): Chainable<void>;
       /** Recarrega o Resumo ate `text` aparecer em `selector` (espera a projecao do reporting). */
       waitForSummary(selector: string, text: string, attempts?: number): Chainable<void>;
       /** Recarrega o acompanhamento do mes ate o consumido do orcamento chegar a `spent`. */

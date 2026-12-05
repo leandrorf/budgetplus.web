@@ -52,6 +52,7 @@ describe('Metas: jornada da meta do mes e do objetivo', () => {
     cy.get('[data-cy=account-submit]').click();
     cy.get('[data-cy=accounts-table]').contains('td', account).should('be.visible');
 
+    cy.backToApp();
     const launch = (type: 'Expense' | 'Income', description: string, amount: number) => {
       cy.get('[data-cy=tab-transactions]').click();
       cy.get('[data-cy=tx-account]').select(account);
