@@ -64,6 +64,29 @@ describe('Minha conta em /conta/', () => {
       cy.get('[data-cy=accounts-table]').should('be.visible');
     });
 
+    // ADR-0004 do budgetplus.account.api: o banco da conta vem do catalogo do Banco Central, pela busca por nome ou
+    // codigo; e opcional e pode ser trocado ou tirado na propria linha.
+    it('escolhe o banco da conta pela busca, troca e tira na linha', () => {
+      const account = `E2E Banco ${stamp}`;
+      const row = () => cy.contains('[data-cy=account-row]', account);
+      cy.visit('/conta/contas');
+      cy.get('[data-cy=account-name]').type(account);
+      cy.get('[data-cy=account-bank]').type('itau');
+      cy.contains('[data-cy=bank-option]', '341 · ').click();
+      cy.get('[data-cy=account-submit]').click();
+      row().find('[data-cy=account-bank-value]').should('have.text', '341 · ITAÚ UNIBANCO S.A.');
+
+      row().find('[data-cy=account-bank-edit]').click();
+      cy.get('[data-cy=account-bank-edit-input]').clear().type('260');
+      cy.contains('[data-cy=bank-option]', '260 · ').click();
+      cy.get('[data-cy=account-bank-save]').click();
+      row().find('[data-cy=account-bank-value]').should('contain', '260 · NU PAGAMENTOS');
+
+      row().find('[data-cy=account-bank-clear]').click();
+      row().find('[data-cy=account-bank-value]').should('not.exist');
+      row().find('[data-cy=account-bank-edit]').should('have.text', 'informar');
+    });
+
     it('volta para a SPA principal com a sessao aberta', () => {
       cy.visit('/conta/cartoes');
       cy.get('[data-cy=cards-table], [data-cy=card-form]').should('exist');
