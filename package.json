@@ -31,6 +31,6 @@
     "cypress": "15.21.2",
     "cypress-axe": "1.7.0",
     "typescript": "7.0.2",
-    "vite": "8.4.0"
+    "vite": "8.4.1"
   }
 }
