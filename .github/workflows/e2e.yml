@@ -58,6 +58,10 @@ jobs:
 
       - name: Cypress run
         uses: cypress-io/github-action@v7
+        with:
+          # Chrome (ja vem no runner) em vez do Electron padrao do Cypress, que travou com codigo 139 (segfault) em
+          # 2 de 4 execucoes em 20/12, no meio da suite e em specs diferentes.
+          browser: chrome
         env:
           # O navegador num fuso longe do app (UTC+14 contra o UTC-3 de America/Sao_Paulo): uma tela ou spec que use o
           # relogio do navegador em vez do fuso do app falha na maior parte do dia.
