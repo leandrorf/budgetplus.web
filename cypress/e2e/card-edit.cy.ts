@@ -1,8 +1,8 @@
 import { appToday } from '../support/appDate';
 
-// CYC-5 (ADR-0012): editar o cartao na aba Cartoes. Corrige nome e limite; troca o ciclo a partir da primeira
-// fatura possivel, vendo antes a fatura da troca; a troca fica pendente na lista e pode ser desfeita. Uma fatura
-// que ja fechou nao aceita a troca.
+// CYC-5 (ADR-0012): editar o cartao na aba Cartoes. Corrige nome e limite; a primeira fatura possivel para a troca
+// do ciclo vem sugerida, com a previa; a troca, salva no mes seguinte ao sugerido, fica pendente na lista e pode ser
+// desfeita. Uma fatura que ja fechou nao aceita a troca.
 describe('Cartoes: editar dados e ciclo', () => {
   let stamp = 0;
   beforeEach(() => {
@@ -42,6 +42,11 @@ describe('Cartoes: editar dados e ciclo', () => {
     const now = appToday();
     const pad = (n: number) => String(n).padStart(2, '0');
     const past = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const nextMonth = (month: string) => {
+      const [year, monthNumber] = month.split('-').map(Number);
+      const next = new Date(year, monthNumber, 1);
+      return `${next.getFullYear()}-${pad(next.getMonth() + 1)}`;
+    };
     cy.get('[data-cy=card-edit-closing]').clear().type('25');
     cy.get('[data-cy=card-edit-due]').clear().type('5');
     cy.get('[data-cy=card-edit-from]').invoke('val').then((suggested) => {
@@ -51,10 +56,17 @@ describe('Cartoes: editar dados e ciclo', () => {
 
       cy.get('[data-cy=card-edit-from]').clear().type(String(suggested));
       cy.get('[data-cy=card-edit-preview]').should('contain', 'vai de').and('contain', 'vence').and('contain', ' a 25/');
+
+      // A troca e salva no mes seguinte ao sugerido. A fatura do mes sugerido pode ja ter comecado: do dia 11 ao 25,
+      // a de 10/17 para 25/5 vai do dia 11 deste mes ao 25, e uma vigencia que ja comecou nao e pendente nem se desfaz
+      // (ADR-0012, decisao 4). A do mes seguinte comeca depois de hoje em qualquer dia do mes.
+      const from = nextMonth(String(suggested));
+      cy.get('[data-cy=card-edit-from]').clear().type(from);
+      cy.get('[data-cy=card-edit-preview]').should('contain', 'vai de').and('contain', 'vence').and('contain', ' a 25/');
       cy.get('[data-cy=card-edit-cycle-save]').click();
       cy.get('[data-cy=card-notice]').should('contain', 'Ciclo de');
 
-      const [y, m] = String(suggested).split('-');
+      const [y, m] = from.split('-');
       row().find('[data-cy=card-cycle-pending]').should('contain', `${m}/${y}`).and('contain', '25/5');
     });
 
