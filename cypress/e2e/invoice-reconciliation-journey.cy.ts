@@ -119,7 +119,7 @@ describe('Fatura: conferencia com o arquivo do banco (jornada)', () => {
     group('Matched').find('[data-cy=reconciliation-entry]').should('have.length', 4);
 
     // Conferida, sem diferenca: o total do banco ja vem do arquivo.
-    cy.get('[data-cy=reconciliation-bank-total]').should('have.value', '220.38');
+    cy.get('[data-cy=reconciliation-bank-total]').should('have.value', '220,38');
     cy.get('[data-cy=reconciliation-mark]').click();
     cy.get('[data-cy=reconciliation-notice]').should('contain', 'Fatura conferida.');
     cy.get('[data-cy=invoice-reconciled]').should('contain', 'Conferida').and('not.contain', 'dif.');

@@ -12,7 +12,20 @@ import TableRow from '@mui/material/TableRow';
 import Typography from '@mui/material/Typography';
 import { budgetsApi, type Budget, type BudgetHealth, type BudgetMonth, type BudgetScope } from '../api/budgets';
 import { ApiError } from '../api/client';
-import { Field, MonthField, MonthNav, Notice, ScopeSelect, StatusChip, TableBox, TextAction, type StatusTone } from '../ui';
+import {
+  Field,
+  MoneyField,
+  MonthField,
+  MonthNav,
+  Notice,
+  ScopeSelect,
+  StatusChip,
+  TableBox,
+  TextAction,
+  formatMoney,
+  parseMoney,
+  type StatusTone,
+} from '../ui';
 import { CategoryDatalist, useCategorySuggestions } from './useCategorySuggestions';
 import { currentMonth, shiftMonth } from '../appDate';
 
@@ -99,7 +112,7 @@ export function BudgetsView() {
       const created = await budgetsApi.create({
         category,
         scope,
-        amount: Number(amount),
+        amount: parseMoney(amount),
         startMonth,
         warningThreshold: Number(warningThreshold),
       });
@@ -145,15 +158,7 @@ export function BudgetsView() {
         />
         <CategoryDatalist id="budget-category-suggestions" categories={categories} />
         <ScopeSelect dataCy="budget-scope" value={scope} onChange={(v) => setScope(v as BudgetScope)} />
-        <Field
-          dataCy="budget-amount"
-          label="Valor mensal"
-          type="number"
-          value={amount}
-          onChange={setAmount}
-          required
-          slotProps={{ htmlInput: { step: '0.01', min: '0.01' } }}
-        />
+        <MoneyField dataCy="budget-amount" label="Valor mensal" value={amount} onChange={setAmount} required positive />
         <MonthField dataCy="budget-start-month" label="Vale a partir de" value={startMonth} onChange={setStartMonth} required />
         <Field
           dataCy="budget-warning-threshold"
@@ -228,7 +233,7 @@ const FORM_CY: Record<Exclude<Editing, 'none'>, string> = {
 
 function BudgetRow({ budget, onChanged }: { budget: Budget; onChanged: (b: Budget) => void }) {
   const [editing, setEditing] = useState<Editing>('none');
-  const [amount, setAmount] = useState(String(budget.amount));
+  const [amount, setAmount] = useState(formatMoney(budget.amount));
   const [month, setMonth] = useState(currentMonth());
   const [threshold, setThreshold] = useState(String(budget.warningThreshold));
   const [saving, setSaving] = useState(false);
@@ -236,7 +241,7 @@ function BudgetRow({ budget, onChanged }: { budget: Budget; onChanged: (b: Budge
 
   function open(mode: Editing) {
     setEditing(mode);
-    setAmount(String(budget.amount));
+    setAmount(formatMoney(budget.amount));
     setMonth(currentMonth());
     setThreshold(String(budget.warningThreshold));
     setError(null);
@@ -249,7 +254,7 @@ function BudgetRow({ budget, onChanged }: { budget: Budget; onChanged: (b: Budge
     try {
       const updated =
         editing === 'amount'
-          ? await budgetsApi.changeAmount(budget.id, Number(amount), month)
+          ? await budgetsApi.changeAmount(budget.id, parseMoney(amount), month)
           : editing === 'threshold'
             ? await budgetsApi.changeWarningThreshold(budget.id, Number(threshold))
             : await budgetsApi.close(budget.id, month);
@@ -311,15 +316,14 @@ function BudgetRow({ budget, onChanged }: { budget: Budget; onChanged: (b: Budge
               sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'flex-start' }}
             >
               {editing === 'amount' && (
-                <Field
+                <MoneyField
                   dataCy="budget-change-amount"
                   label="Novo valor"
-                  type="number"
                   value={amount}
                   onChange={setAmount}
                   required
+                  positive
                   autoFocus
-                  slotProps={{ htmlInput: { step: '0.01', min: '0.01' } }}
                   sx={{ width: 160 }}
                 />
               )}

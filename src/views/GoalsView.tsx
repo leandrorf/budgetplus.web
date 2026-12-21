@@ -43,6 +43,8 @@ import {
   StatusChip,
   TableBox,
   TextAction,
+  formatMoney,
+  parseMoney,
   type StatusTone,
 } from '../ui';
 import { currentMonth, shiftMonth, todayIso } from '../appDate';
@@ -98,12 +100,6 @@ function goalLabel(kind: MonthlyGoalKind, amount: number | null, percent: number
   if (kind === 'SavePercent') return `Guardar ${percent ?? 0}% das entradas`;
   if (kind === 'SpendCeiling') return `Gastar no máximo ${money(amount ?? 0)}`;
   return `Guardar ${money(amount ?? 0)}`;
-}
-
-/** Aceita "1.234,56", "1234,56" e "1234.56". */
-function parseAmount(text: string): number {
-  const clean = text.trim();
-  return Number(clean.includes(',') ? clean.replace(/\./g, '').replace(',', '.') : clean);
 }
 
 /** Título de uma parte da tela. */
@@ -323,7 +319,7 @@ function MonthlyScope(props: {
     setEditing(mode);
     setError(null);
     setKind(status.kind ?? 'SaveAmount');
-    setValue(status.kind === 'SavePercent' ? String(status.percent ?? '') : status.amount != null ? String(status.amount) : '');
+    setValue(status.kind === 'SavePercent' ? String(status.percent ?? '') : status.amount != null ? formatMoney(status.amount) : '');
     setFromMonth(mode === 'close' ? shiftMonth(month, 1) : month);
   }
 
@@ -336,7 +332,7 @@ function MonthlyScope(props: {
         await goalsApi.closeMonthly(status.scope, fromMonth);
         onChanged(`Meta ${short} encerrada a partir de ${monthLabel(fromMonth)}.`);
       } else {
-        const number = parseAmount(value);
+        const number = kind === 'SavePercent' ? Number(value) : parseMoney(value);
         // ADR-0013, decisão 3: o percentual é inteiro de 1 a 100; a API recusa outro valor sem mensagem útil.
         if (kind === 'SavePercent' && !(Number.isInteger(number) && number >= 1 && number <= 100)) {
           setError('O percentual é um número inteiro de 1 a 100.');
@@ -448,7 +444,7 @@ function MonthlyScope(props: {
                   slotProps={{ htmlInput: { min: '1', max: '100', step: '1' } }}
                 />
               ) : (
-                <MoneyField dataCy="goal-value" label="Valor" placeholder="Valor (R$)" value={value} onChange={setValue} required autoFocus />
+                <MoneyField dataCy="goal-value" label="Valor" placeholder="Valor (R$)" value={value} onChange={setValue} required positive autoFocus />
               )}
             </>
           )}
@@ -593,7 +589,7 @@ function Objectives({ onGoalChanged }: { onGoalChanged: () => void }) {
     setCreating(true);
     setFormError(null);
     try {
-      const created = await goalsApi.createObjective(scope, { name, target: parseAmount(target), deadline: deadline || null });
+      const created = await goalsApi.createObjective(scope, { name, target: parseMoney(target), deadline: deadline || null });
       setObjectives((list) => [...list, created]);
       setName('');
       setTarget('');
@@ -655,7 +651,7 @@ function Objectives({ onGoalChanged }: { onGoalChanged: () => void }) {
           required
           slotProps={{ htmlInput: { maxLength: 60 } }}
         />
-        <MoneyField dataCy="objective-target" label="Alvo" placeholder="Alvo (R$)" value={target} onChange={setTarget} required />
+        <MoneyField dataCy="objective-target" label="Alvo" placeholder="Alvo (R$)" value={target} onChange={setTarget} required positive />
         <MonthField dataCy="objective-deadline" label="prazo (opcional)" value={deadline} onChange={setDeadline} />
         <Button data-cy="objective-submit" variant="contained" type="submit" disabled={creating} sx={{ height: 40 }}>
           {creating ? 'Criando…' : 'Criar objetivo'}
@@ -758,7 +754,7 @@ function ObjectiveItem({
   const [date, setDate] = useState(today());
   const [note, setNote] = useState('');
   const [name, setName] = useState(o.name);
-  const [target, setTarget] = useState(String(o.target));
+  const [target, setTarget] = useState(formatMoney(o.target));
   const [deadline, setDeadline] = useState(o.deadline ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -778,7 +774,7 @@ function ObjectiveItem({
 
   function contribute(e: React.FormEvent) {
     e.preventDefault();
-    const value = parseAmount(amount);
+    const value = parseMoney(amount);
     void run(
       () => goalsApi.contribute(o.id, date, direction === 'withdraw' ? -value : value, note.trim() || null),
       () => {
@@ -792,14 +788,14 @@ function ObjectiveItem({
   function edit(e: React.FormEvent) {
     e.preventDefault();
     void run(
-      () => goalsApi.editObjective(o.id, { name, target: parseAmount(target), deadline: deadline || null }),
+      () => goalsApi.editObjective(o.id, { name, target: parseMoney(target), deadline: deadline || null }),
       () => setPanel('none'),
     );
   }
 
   function openEdit() {
     setName(o.name);
-    setTarget(String(o.target));
+    setTarget(formatMoney(o.target));
     setDeadline(o.deadline ?? '');
     setError(null);
     setPanel('edit');
@@ -941,6 +937,7 @@ function ObjectiveItem({
             value={amount}
             onChange={setAmount}
             required
+            positive
             autoFocus
           />
           <DateField dataCy="contribution-date" label="Data" value={date} onChange={setDate} required slotProps={{ htmlInput: { max: today() } }} />
@@ -994,7 +991,7 @@ function ObjectiveItem({
       {panel === 'edit' && (
         <InlineForm onSubmit={edit} dataCy="objective-edit-form" label={`Editar ${o.name}`}>
           <Field dataCy="objective-edit-name" label="Nome" value={name} onChange={setName} required slotProps={{ htmlInput: { maxLength: 60 } }} />
-          <MoneyField dataCy="objective-edit-target" label="Alvo" value={target} onChange={setTarget} required />
+          <MoneyField dataCy="objective-edit-target" label="Alvo" value={target} onChange={setTarget} required positive />
           <MonthField dataCy="objective-edit-deadline" label="prazo" value={deadline} onChange={setDeadline} />
           <Button data-cy="objective-edit-save" variant="contained" type="submit" disabled={busy} sx={{ height: 40 }}>
             Salvar

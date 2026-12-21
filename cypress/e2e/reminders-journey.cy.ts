@@ -87,7 +87,7 @@ describe('Avisos de vencimento (jornada: resolver)', () => {
     cy.contains('[data-cy=reminder-item]', `Fatura ${card}`).click();
     cy.get('[data-cy=invoice-status]').should('contain', 'Vencida');
     cy.get('[data-cy=invoice-pay]').click();
-    cy.get('[data-cy=payment-amount]').should('have.value', '310.00');
+    cy.get('[data-cy=payment-amount]').should('have.value', '310,00');
     cy.get('[data-cy=payment-submit]').click();
     cy.get('[data-cy=invoice-status]').should('contain', 'Paga');
 

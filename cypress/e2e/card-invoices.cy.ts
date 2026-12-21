@@ -93,7 +93,7 @@ describe('Faturas do cartao de credito', () => {
 
     // Pagamento parcial: continua vencida, com saldo.
     cy.get('[data-cy=invoice-pay]').click();
-    cy.get('[data-cy=payment-amount]').should('have.value', '80.00').clear().type('30');
+    cy.get('[data-cy=payment-amount]').should('have.value', '80,00').clear().type('30');
     cy.get('[data-cy=payment-account]').should('contain', accountName);
     cy.get('[data-cy=payment-submit]').click();
     cy.get('[data-cy=invoice-paid]', { timeout: 30_000 }).should('contain', '30,00');
@@ -102,7 +102,7 @@ describe('Faturas do cartao de credito', () => {
 
     // O resto (valor sugerido = o que falta): paga.
     cy.get('[data-cy=invoice-pay]').click();
-    cy.get('[data-cy=payment-amount]').should('have.value', '50.00');
+    cy.get('[data-cy=payment-amount]').should('have.value', '50,00');
     cy.get('[data-cy=payment-submit]').click();
     cy.get('[data-cy=invoice-status]', { timeout: 30_000 }).should('have.attr', 'data-status', 'Paid');
     cy.get('[data-cy=invoice-pay]').should('not.exist');

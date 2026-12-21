@@ -134,7 +134,7 @@ describe('Recorrencias (jornada do reajuste com previsao)', () => {
     // A proxima ocorrencia vem pre-preenchida com o valor reajustado.
     cy.get('[data-cy=tab-recurrences]').click();
     ruleRow().find('[data-cy=rec-launch-next]').click();
-    cy.get('[data-cy=rec-launch-amount]').should('have.value', '1050');
+    cy.get('[data-cy=rec-launch-amount]').should('have.value', '1.050,00');
     cy.get('[data-cy=rec-launch-form]').contains('button', 'Cancelar').click();
 
     ruleRow().find('[data-cy=rec-remove]').click();

@@ -58,7 +58,7 @@ describe('Transferencia entre contas', () => {
     cy.contains('[data-cy=tx-transfer-row]', `Reserva ${stamp}`).find('[data-cy=tx-transfer-edit]').click();
     cy.get('[data-cy=tx-transfer-editing]').should('contain', `Reserva ${stamp}`);
     cy.get('[data-cy=tx-type]').should('be.disabled');
-    cy.get('[data-cy=tx-amount]').should('have.value', '250').clear().type('300');
+    cy.get('[data-cy=tx-amount]').should('have.value', '250,00').clear().type('300');
     cy.get('[data-cy=tx-submit]').should('have.text', 'Salvar alteração').click();
     cy.contains('[data-cy=tx-transfer-row]', `Reserva ${stamp}`).find('[data-cy=tx-transfer-value]').should('contain', '300,00');
     cy.get('[data-cy=tx-transfer-editing]').should('not.exist');
