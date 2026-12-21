@@ -13,6 +13,18 @@ describe('Exportacao contabil (jornada PJ e PF)', () => {
   const br = `${pad(today.getDate())}/${pad(today.getMonth() + 1)}/${today.getFullYear()}`;
   const month = iso.slice(0, 7);
 
+  // DT-3: os 2 digitos verificadores do CNPJ, com letras ou nao (cada caractere vale o codigo ASCII menos 48), para o
+  // campo e a API aceitarem o CNPJ do teste.
+  const withCheckDigits = (base: string) => {
+    const digit = (text: string) => {
+      const weights = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2].slice(13 - text.length);
+      const rest = [...text].reduce((sum, c, i) => sum + (c.charCodeAt(0) - 48) * weights[i], 0) % 11;
+      return rest < 2 ? '0' : String(11 - rest);
+    };
+    const first = base + digit(base);
+    return first + digit(first);
+  };
+
   let stamp = 0;
   beforeEach(() => {
     stamp = Date.now();
@@ -95,8 +107,9 @@ describe('Exportacao contabil (jornada PJ e PF)', () => {
   };
 
   it('o ZIP baixado tem so o movimento PJ, o pagamento da fatura e o resumo da previa', () => {
-    // CNPJ so deste teste (14 digitos a partir do carimbo de tempo), para o nome do arquivo.
-    const cnpj = String(stamp).padStart(14, '9').slice(-14);
+    // CNPJ so deste teste, com letras (DT-3): "E2E" e 9 digitos do carimbo de tempo, mais os verificadores. Vai no nome
+    // do arquivo e nas planilhas, formatado pela posicao.
+    const cnpj = withCheckDigits(`E2E${String(stamp).slice(-9)}`);
     const cnpjText = `${cnpj.slice(0, 2)}.${cnpj.slice(2, 5)}.${cnpj.slice(5, 8)}/${cnpj.slice(8, 12)}-${cnpj.slice(12)}`;
     const [pj, pf, card] = [`E2E Contabil PJ ${stamp}`, `E2E Contabil PF ${stamp}`, `Cartao Contabil ${stamp}`];
 
