@@ -36,12 +36,19 @@ describe('Transferencia entre contas', () => {
     cy.get('[data-cy=tx-to-account]').find('option').should('not.contain', checking);
     cy.get('[data-cy=tx-to-account]').select(reserve);
 
-    // Valor zero: o erro da API aparece com o texto da tela, e nada e gravado.
+    // Valor zero: o campo recusa antes de mandar (DT-2).
     cy.get('[data-cy=tx-amount]').clear().type('0');
     cy.get('[data-cy=tx-date]').clear().type(iso);
     cy.get('[data-cy=tx-description]').clear().type(`Reserva ${stamp}`);
     cy.get('[data-cy=tx-submit]').should('have.text', 'Transferir').click();
+    cy.get('[data-cy=tx-amount]').should(($input) =>
+      expect(($input[0] as HTMLInputElement).validationMessage).to.equal('Informe um valor maior que zero.'),
+    );
+    // Acima de R$ 1 bilhao, so a API recusa: o erro aparece com o texto da tela, e nada e gravado.
+    cy.get('[data-cy=tx-amount]').clear().type('1000000000,01').should('have.value', '1.000.000.000,01');
+    cy.get('[data-cy=tx-submit]').click();
     cy.contains('Informe um valor de R$ 0,01').should('be.visible');
+    cy.contains('[data-cy=tx-transfer-row]', `Reserva ${stamp}`).should('not.exist');
 
     cy.get('[data-cy=tx-amount]').clear().type('250');
     cy.get('[data-cy=tx-submit]').click();
