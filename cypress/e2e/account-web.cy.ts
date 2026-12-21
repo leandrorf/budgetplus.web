@@ -45,9 +45,9 @@ describe('Minha conta em /conta/', () => {
       cy.reload();
       cy.get('[data-cy=account-name]').type(account);
       cy.get('[data-cy=account-taxid-from-profile]').click();
-      cy.get('[data-cy=account-taxid]').should('have.value', '52998224725');
+      cy.get('[data-cy=account-taxid]').should('have.value', '529.982.247-25');
       cy.get('[data-cy=account-submit]').click();
-      cy.contains('[data-cy=account-row]', account).should('contain', '52998224725').and('contain', 'BRL');
+      cy.contains('[data-cy=account-row]', account).should('contain', '529.982.247-25').and('contain', 'BRL');
 
       cy.get('[data-cy=tab-cards]').click();
       cy.location('pathname').should('eq', '/conta/cartoes');
