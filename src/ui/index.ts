@@ -12,7 +12,7 @@ export {
   type TaxIdFieldProps,
 } from './Field';
 export { formatMoney, parseMoney } from './money';
-export { maskTaxId, taxIdDigits, taxIdLabel, type TaxIdKind } from './taxId';
+export { maskTaxId, taxIdChecks, taxIdLabel, taxIdProblem, taxIdValue, type TaxIdKind } from './taxId';
 export { ScopeSelect } from './ScopeSelect';
 export { MonthNav } from './MonthNav';
 export { StatusChip, type StatusTone } from './StatusChip';

@@ -1,7 +1,7 @@
 import TextField, { type TextFieldProps } from '@mui/material/TextField';
 import { useEffect, useLayoutEffect, useRef, type ClipboardEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { maskMoney, maskPastedMoney, parseMoney } from './money';
-import { maskTaxId, type TaxIdKind } from './taxId';
+import { maskTaxId, taxIdProblem, taxIdValue, type TaxIdKind } from './taxId';
 
 /**
  * MUI-2 (ADR-0014, decisões 2 a 4): campos do projeto. O `dataCy` vai no próprio `<input>`/`<select>`,
@@ -145,31 +145,47 @@ export function MoneyField({ allowNegative = false, positive = false, value, onC
 }
 
 export type TaxIdFieldProps = FieldProps & {
-  /** `cpf` ou `cnpj` fixam a máscara; `auto` segue o tamanho (até 11 dígitos, CPF). */
+  /** `cpf` ou `cnpj` fixam a máscara; `auto` segue o que foi digitado (até 11 números, CPF; com letra, CNPJ). */
   kind?: TaxIdKind;
+  /**
+   * O documento já gravado (sem máscara): vale como está, mesmo com o dígito verificador errado, porque os backends só
+   * conferem o documento novo ou trocado (DT-3). Só para quem pode editar o documento gravado.
+   */
+  saved?: string | null;
 };
 
 /**
- * DT-1: CPF ou CNPJ com a máscara enquanto digita (`000.000.000-00`, `00.000.000/0000-00`). Mostra o valor sempre
- * mascarado, venha ele da pessoa ou da API (só dígitos); a tela manda à API `taxIdDigits(valor)`.
+ * DT-1 e DT-3: CPF ou CNPJ com a máscara enquanto digita (`000.000.000-00`, `00.000.000/0000-00`); o CNPJ aceita
+ * letras nas 12 primeiras posições, em maiúsculas. Mostra o valor sempre mascarado, venha ele da pessoa ou da API (sem
+ * máscara); a tela manda à API `taxIdValue(valor)`. Incompleto ou com o dígito verificador errado, o formulário não
+ * envia e o navegador mostra o aviso, como o `required`.
  */
-export function TaxIdField({ kind = 'auto', value, onChange, slotProps, ...rest }: TaxIdFieldProps) {
+export function TaxIdField({ kind = 'auto', saved, value, onChange, slotProps, ...rest }: TaxIdFieldProps) {
   const shown = maskTaxId(value, kind);
   const { input, change, htmlInput } = useMask({
     shown,
-    significant: /\d/,
+    significant: /[0-9A-Za-z]/,
     mask: (text) => maskTaxId(text, kind),
     maskPasted: (text) => maskTaxId(text, kind),
     onChange,
   });
 
+  useEffect(() => {
+    input.current?.setCustomValidity(saved && taxIdValue(shown) === saved ? '' : taxIdProblem(shown, kind));
+  }, [input, kind, saved, shown]);
+
+  // O CPF só tem números: teclado numérico. O CNPJ pode ter letras: o teclado comum, já em maiúsculas no celular.
+  const keyboard =
+    kind === 'cpf'
+      ? ({ inputMode: 'numeric' } as const)
+      : ({ inputMode: 'text', autoCapitalize: 'characters', spellCheck: false } as const);
   return (
     <Field
       {...rest}
       value={shown}
       onChange={change}
       inputRef={input}
-      slotProps={{ ...slotProps, htmlInput: { inputMode: 'numeric', ...htmlInput, ...(slotProps?.htmlInput as object) } }}
+      slotProps={{ ...slotProps, htmlInput: { ...keyboard, ...htmlInput, ...(slotProps?.htmlInput as object) } }}
     />
   );
 }

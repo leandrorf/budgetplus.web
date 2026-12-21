@@ -58,14 +58,21 @@ describe('Imposto de renda (PF)', () => {
     cy.get('[data-cy=tax-mapping-kind]').should('have.value', 'Payment');
     cy.get('[data-cy=tax-mapping-code]').should('have.value', '26');
     cy.get('[data-cy=tax-mapping-party-name]').type(beneficiary);
-    // DT-1: o CPF/CNPJ do beneficiario tem a mascara pelo tamanho; a API recebe so os digitos.
-    cy.get('[data-cy=tax-mapping-party-tax-id]').type('11222333000181').should('have.value', '11.222.333/0001-81');
+    // DT-1 e DT-3: o CPF/CNPJ do beneficiario tem a mascara pelo que foi digitado (com letra, CNPJ, em maiusculas); com
+    // o digito verificador errado o formulario nao envia; a API recebe o documento sem a mascara.
+    const partyTaxId = () => cy.get('[data-cy=tax-mapping-party-tax-id]');
+    partyTaxId().type('11222333000182').should('have.value', '11.222.333/0001-82').and(($input) => {
+      expect(($input[0] as HTMLInputElement).validationMessage).to.equal('CNPJ com dígito verificador errado: confira o número.');
+    });
+    partyTaxId().clear().type('12abc34501de35').should('have.value', '12.ABC.345/01DE-35').and(($input) => {
+      expect(($input[0] as HTMLInputElement).validationMessage).to.equal('');
+    });
     cy.intercept('POST', '**/api/reports/tax/mappings').as('mapping');
     cy.get('[data-cy=tax-mapping-save]').click();
-    cy.wait('@mapping').its('request.body.partyTaxId').should('eq', '11222333000181');
+    cy.wait('@mapping').its('request.body.partyTaxId').should('eq', '12ABC34501DE35');
 
     unmapped().should('not.exist');
-    cy.contains('[data-cy=tax-payment-row]', beneficiary).should('contain', '11.222.333/0001-81').and('have.attr', 'data-code', '26')
+    cy.contains('[data-cy=tax-payment-row]', beneficiary).should('contain', '12.ABC.345/01DE-35').and('have.attr', 'data-code', '26')
       .find('[data-cy=tax-payment-total]').invoke('text').then((text) => {
         expect(text.replace(/\s/g, ' ')).to.contain('R$ 300,00');
       });
