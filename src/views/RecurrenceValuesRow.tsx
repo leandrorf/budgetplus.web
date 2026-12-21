@@ -8,7 +8,7 @@ import TableRow from '@mui/material/TableRow';
 import Typography from '@mui/material/Typography';
 import { ApiError } from '../api/client';
 import { recurrencesApi, type Recurrence } from '../api/recurrences';
-import { Field, MonthField, Notice, SelectField, TextAction } from '../ui';
+import { Field, MoneyField, MonthField, Notice, SelectField, TextAction, formatMoney, parseMoney } from '../ui';
 import { currentMonth, currentYear } from '../appDate';
 
 const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -100,8 +100,8 @@ export function RecurrenceValuesRow({
 
   function handleAddAmount() {
     void run(
-      () => recurrencesApi.setAmount(rule.id, fromPeriod, Number(amount), rule.version),
-      `${rule.description}: ${money(Number(amount))} a partir de ${periodLabel(fromPeriod)}.`,
+      () => recurrencesApi.setAmount(rule.id, fromPeriod, parseMoney(amount), rule.version),
+      `${rule.description}: ${money(parseMoney(amount))} a partir de ${periodLabel(fromPeriod)}.`,
     ).then((ok) => {
       if (!ok) return;
       setFromPeriod('');
@@ -111,7 +111,7 @@ export function RecurrenceValuesRow({
 
   function handleApply() {
     if (!pending) return;
-    const value = Number(adjustValue);
+    const value = adjustBy === 'rate' ? Number(adjustValue) : parseMoney(adjustValue);
     void run(
       () =>
         recurrencesApi.applyAdjustment(rule.id, {
@@ -160,7 +160,7 @@ export function RecurrenceValuesRow({
                       ? String(pending.rate)
                       : ''
                     : pending.suggestedAmount != null
-                      ? String(pending.suggestedAmount)
+                      ? formatMoney(pending.suggestedAmount)
                       : '',
                 );
               }}
@@ -170,16 +170,28 @@ export function RecurrenceValuesRow({
               ]}
               sx={{ width: 150 }}
             />
-            <Field
-              dataCy="rec-adjust-value"
-              label={adjustBy === 'rate' ? 'Percentual do reajuste' : 'Valor novo'}
-              type="number"
-              value={adjustValue}
-              onChange={setAdjustValue}
-              required
-              slotProps={{ htmlInput: { step: adjustBy === 'rate' ? '0.0001' : '0.01' } }}
-              sx={{ width: 190 }}
-            />
+            {adjustBy === 'rate' ? (
+              <Field
+                dataCy="rec-adjust-value"
+                label="Percentual do reajuste"
+                type="number"
+                value={adjustValue}
+                onChange={setAdjustValue}
+                required
+                slotProps={{ htmlInput: { step: '0.0001' } }}
+                sx={{ width: 190 }}
+              />
+            ) : (
+              <MoneyField
+                dataCy="rec-adjust-value"
+                label="Valor novo"
+                value={adjustValue}
+                onChange={setAdjustValue}
+                required
+                positive
+                sx={{ width: 190 }}
+              />
+            )}
             <Button data-cy="rec-adjust-confirm" variant="contained" type="submit" disabled={saving}>
               Confirmar reajuste
             </Button>
@@ -227,16 +239,7 @@ export function RecurrenceValuesRow({
           data-cy="rec-amount-form"
           aria-label={`Novo valor de ${rule.description}`}
         >
-          <Field
-            dataCy="rec-amount-value"
-            label="Novo valor"
-            type="number"
-            value={amount}
-            onChange={setAmount}
-            required
-            slotProps={{ htmlInput: { step: '0.01', min: '0.01' } }}
-            sx={{ width: 150 }}
-          />
+          <MoneyField dataCy="rec-amount-value" label="Novo valor" value={amount} onChange={setAmount} required positive sx={{ width: 150 }} />
           {yearly ? (
             <Field
               dataCy="rec-amount-from"

@@ -19,7 +19,7 @@ import {
 import { transactionsApi } from '../api/transactions';
 import type { CreditCard } from '../api/types';
 import { FileButton } from '../ui/FileButton';
-import { Field, Notice, RowForm, Stat, StatRow, TableBox, TextAction } from '../ui';
+import { Field, MoneyField, Notice, RowForm, Stat, StatRow, TableBox, TextAction, formatMoney, parseMoney } from '../ui';
 
 /** A projeção do reporting recebe os lançamentos novos alguns segundos depois. */
 const PROJECTION_WAIT_MS = 20_000;
@@ -66,7 +66,7 @@ export function InvoiceReconciliationPanel({ card, dueMonth, currency, onChanged
     const result = await invoicesApi.reconciliation(card.id, dueMonth, batchId);
     setView(result);
     setBankTotal((current) =>
-      current !== '' ? current : String(result.detail?.fileTotal ?? result.reconciliation?.bankTotal ?? result.appTotal),
+      current !== '' ? current : formatMoney(result.detail?.fileTotal ?? result.reconciliation?.bankTotal ?? result.appTotal),
     );
     return result;
   }
@@ -110,7 +110,7 @@ export function InvoiceReconciliationPanel({ card, dueMonth, currency, onChanged
       setBatch(uploaded);
       setBankTotal('');
       const result = await load(uploaded.id);
-      if (result.detail) setBankTotal(String(result.detail.fileTotal));
+      if (result.detail) setBankTotal(formatMoney(result.detail.fileTotal));
     });
   }
 
@@ -153,7 +153,7 @@ export function InvoiceReconciliationPanel({ card, dueMonth, currency, onChanged
 
   function handleReconcile() {
     void run(async () => {
-      const result = await invoicesApi.reconcile(card.id, dueMonth, Number(bankTotal));
+      const result = await invoicesApi.reconcile(card.id, dueMonth, parseMoney(bankTotal));
       setView((current) => ({ ...result, detail: current?.detail ?? null }));
       await onChanged();
       setNotice(result.difference === 0 ? 'Fatura conferida.' : `Fatura conferida com diferença de ${money(result.difference ?? 0)}.`);
@@ -170,7 +170,8 @@ export function InvoiceReconciliationPanel({ card, dueMonth, currency, onChanged
   }
 
   const detail = view?.detail;
-  const typedDifference = bankTotal !== '' && view ? Number(bankTotal) - view.appTotal : null;
+  const typedTotal = parseMoney(bankTotal);
+  const typedDifference = Number.isFinite(typedTotal) && view ? typedTotal - view.appTotal : null;
 
   return (
     <Paper variant="outlined" data-cy="reconciliation" sx={{ p: 2, mb: 2 }}>
@@ -210,14 +211,13 @@ export function InvoiceReconciliationPanel({ card, dueMonth, currency, onChanged
       )}
 
       <RowForm onSubmit={handleReconcile} dataCy="reconciliation-form">
-        <Field
+        <MoneyField
           dataCy="reconciliation-bank-total"
           label="Total da fatura do banco"
-          type="number"
           value={bankTotal}
           onChange={setBankTotal}
           required
-          slotProps={{ htmlInput: { step: '0.01' } }}
+          allowNegative
           sx={{ maxWidth: 220 }}
         />
         <Button variant="contained" type="submit" data-cy="reconciliation-mark" disabled={busy || !view} sx={{ height: 40 }}>

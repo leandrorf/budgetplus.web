@@ -24,7 +24,7 @@ import type { Account, CreditCard, PaymentMethod, Transaction } from '../api/typ
 import { adjustmentLabel, periodLabel, RecurrenceValuesRow } from './RecurrenceValuesRow';
 import { CategoryDatalist, useCategorySuggestions } from './useCategorySuggestions';
 import { catalogKey, subcategoriesOf } from '../api/catalog';
-import { DateField, Field, Notice, RowForm, SelectField, TableBox, TextAction } from '../ui';
+import { DateField, Field, MoneyField, Notice, RowForm, SelectField, TableBox, TextAction, formatMoney, parseMoney } from '../ui';
 import { todayIso } from '../appDate';
 
 const MONTH_NAMES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -166,7 +166,7 @@ export function RecurrencesView({
     setCategory(template.category);
     setSubcategory(template.subcategory ?? '');
     setPersonId(template.personId ?? '');
-    setAmount(String(template.amount));
+    setAmount(formatMoney(template.amount));
     setFrequency('Monthly');
     setStartsOn(template.occurredOn);
     setNotes(template.notes ?? '');
@@ -214,7 +214,7 @@ export function RecurrencesView({
     setCategory(r.category);
     setSubcategory(r.subcategory ?? '');
     setPersonId(r.personId ?? '');
-    setAmount(String(r.amount));
+    setAmount(formatMoney(r.amount));
     setFrequency(r.frequency);
     setStartsOn(r.startsOn);
     setEndsOn(r.endsOn ?? '');
@@ -240,7 +240,7 @@ export function RecurrencesView({
       creditCardId: requiresCard && creditCardId ? creditCardId : undefined,
       description,
       category,
-      amount: Number(amount),
+      amount: parseMoney(amount),
       frequency,
       startsOn,
       endsOn: endsOn || undefined,
@@ -294,7 +294,7 @@ export function RecurrencesView({
   }
 
   function openLaunch(recurrenceId: string, period: string, estimated: number, scheduledOn: string) {
-    setLaunch({ key: `${recurrenceId}:${period}`, recurrenceId, period, amount: String(estimated), occurredOn: scheduledOn });
+    setLaunch({ key: `${recurrenceId}:${period}`, recurrenceId, period, amount: formatMoney(estimated), occurredOn: scheduledOn });
     setError(null);
   }
 
@@ -303,7 +303,7 @@ export function RecurrencesView({
     setError(null);
     try {
       const tx = await recurrencesApi.launch(launch.recurrenceId, launch.period, {
-        amount: Number(launch.amount),
+        amount: parseMoney(launch.amount),
         occurredOn: launch.occurredOn,
       });
       setNotice(`Lançado: ${tx.description} em ${dateLabel(tx.occurredOn)}.`);
@@ -349,14 +349,13 @@ export function RecurrencesView({
         data-cy="rec-launch-form"
         sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center', justifyContent: 'flex-end' }}
       >
-        <Field
+        <MoneyField
           dataCy="rec-launch-amount"
           label="Valor real"
-          type="number"
           value={launch.amount}
           onChange={(v) => setLaunch({ ...launch, amount: v })}
           required
-          slotProps={{ htmlInput: { step: '0.01' } }}
+          positive
           sx={{ width: 130 }}
         />
         <DateField
@@ -552,15 +551,7 @@ export function RecurrencesView({
                   </option>
                 ))}
             </SelectField>
-            <Field
-              dataCy="rec-amount"
-              label="Valor estimado"
-              type="number"
-              value={amount}
-              onChange={setAmount}
-              required
-              slotProps={{ htmlInput: { step: '0.01' } }}
-            />
+            <MoneyField dataCy="rec-amount" label="Valor estimado" value={amount} onChange={setAmount} required positive />
             <SelectField
               dataCy="rec-frequency"
               label="Frequência"

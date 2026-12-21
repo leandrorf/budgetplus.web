@@ -1,5 +1,15 @@
 // MUI-2 (ADR-0014, decisão 7): componentes do projeto que as telas repetem.
-export { Field, MoneyField, DateField, MonthField, SelectField, type FieldProps, type SelectOption } from './Field';
+export {
+  Field,
+  MoneyField,
+  DateField,
+  MonthField,
+  SelectField,
+  type FieldProps,
+  type MoneyFieldProps,
+  type SelectOption,
+} from './Field';
+export { formatMoney, parseMoney } from './money';
 export { ScopeSelect } from './ScopeSelect';
 export { MonthNav } from './MonthNav';
 export { StatusChip, type StatusTone } from './StatusChip';

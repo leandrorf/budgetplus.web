@@ -92,7 +92,7 @@ describe('Recorrencias na importacao e a partir de um lancamento', () => {
     // A aba Recorrencias abre preenchida com o lancamento.
     cy.get('[data-cy=rec-from-transaction]').should('contain', internet);
     cy.get('[data-cy=rec-description]').should('have.value', internet);
-    cy.get('[data-cy=rec-amount]').should('have.value', '99.9');
+    cy.get('[data-cy=rec-amount]').should('have.value', '99,90');
     cy.get('[data-cy=rec-starts-on]').should('have.value', iso(today));
     cy.get('[data-cy=rec-submit]').click();
     cy.get('[data-cy=rec-from-transaction]').should('not.exist');

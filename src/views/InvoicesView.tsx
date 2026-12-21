@@ -16,7 +16,21 @@ import { invoicesApi, type CardInvoices, type Invoice, type InvoiceStatus } from
 import { cardPaymentsApi } from '../api/transactions';
 import type { Account, CreditCard } from '../api/types';
 import { InvoiceReconciliationPanel } from './InvoiceReconciliationPanel';
-import { DateField, Field, Notice, RowForm, SelectField, Stat, StatRow, StatusChip, TableBox, TextAction, type StatusTone } from '../ui';
+import {
+  DateField,
+  MoneyField,
+  Notice,
+  RowForm,
+  SelectField,
+  Stat,
+  StatRow,
+  StatusChip,
+  TableBox,
+  TextAction,
+  formatMoney,
+  parseMoney,
+  type StatusTone,
+} from '../ui';
 import { todayIso } from '../appDate';
 
 const STATUS: Record<InvoiceStatus, { label: string; tone: StatusTone }> = {
@@ -119,7 +133,7 @@ export function InvoicesView({ card, accounts, onBack, initialDueMonth, onEditTr
   const currency = data?.currency ?? 'BRL';
 
   function openPayment(target: Invoice) {
-    setAmount(target.remaining.toFixed(2));
+    setAmount(formatMoney(target.remaining));
     setPaidOn(today());
     setAccountId(activeAccounts.some((a) => a.id === card.accountId) ? card.accountId : activeAccounts[0]?.id ?? '');
     setPaying(true);
@@ -135,7 +149,7 @@ export function InvoicesView({ card, accounts, onBack, initialDueMonth, onEditTr
         creditCardId: card.id,
         invoiceDueMonth: invoice.dueMonth,
         accountId,
-        amount: Number(amount),
+        amount: parseMoney(amount),
         paidOn,
       });
       setPaying(false);
@@ -314,15 +328,7 @@ export function InvoicesView({ card, accounts, onBack, initialDueMonth, onEditTr
                 required
                 options={activeAccounts.map((a) => ({ value: a.id, label: a.name }))}
               />
-              <Field
-                dataCy="payment-amount"
-                label="Valor"
-                type="number"
-                value={amount}
-                onChange={setAmount}
-                required
-                slotProps={{ htmlInput: { step: '0.01', min: '0.01' } }}
-              />
+              <MoneyField dataCy="payment-amount" label="Valor" value={amount} onChange={setAmount} required positive />
               <DateField dataCy="payment-date" label="Data" value={paidOn} onChange={setPaidOn} required />
               <Button data-cy="payment-submit" variant="contained" type="submit" disabled={busy} sx={{ height: 40 }}>
                 {busy ? 'Registrando…' : 'Registrar'}

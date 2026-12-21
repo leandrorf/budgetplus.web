@@ -55,7 +55,7 @@ describe('Edicao de lancamento', () => {
     cy.get('[data-cy=tx-editing]').should('contain', `Editando: Mercado ${stamp}`);
     cy.get('[data-cy=tx-imported-notice]').should('not.exist');
     cy.get('[data-cy=tx-account]').should('be.disabled');
-    cy.get('[data-cy=tx-amount]').should('have.value', '40');
+    cy.get('[data-cy=tx-amount]').should('have.value', '40,00');
     cy.get('[data-cy=tx-submit]').should('have.text', 'Salvar alteração');
     cy.get('[data-cy=tx-amount]').clear().type('55.5');
     cy.get('[data-cy=tx-category]').clear().type(`Depois ${stamp}`);
@@ -81,7 +81,7 @@ describe('Edicao de lancamento', () => {
     cy.get('[data-cy=tx-submit]').click();
     cy.get('[data-cy=tx-conflict]').should('contain', 'mudou enquanto você editava');
     cy.get('[data-cy=tx-description]').should('have.value', `Feira ${stamp}`);
-    cy.get('[data-cy=tx-amount]').should('have.value', '55.5');
+    cy.get('[data-cy=tx-amount]').should('have.value', '55,50');
 
     // Refeita sobre a versao atual, a edicao passa e mantem o que a outra aba mudou.
     cy.get('[data-cy=tx-amount]').clear().type('60');

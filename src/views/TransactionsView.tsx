@@ -19,7 +19,7 @@ import type { Account, CreditCard, PaymentMethod, Transaction } from '../api/typ
 import { CategoryDatalist, useCategorySuggestions } from './useCategorySuggestions';
 import { catalogKey, subcategoriesOf } from '../api/catalog';
 import { DeletedTransactions, HistoryPanel, type HistoryLabels } from './TransactionHistory';
-import { DateField, Field, Notice, RowForm, SelectField, TableBox, TextAction } from '../ui';
+import { DateField, Field, MoneyField, Notice, RowForm, SelectField, TableBox, TextAction, formatMoney, parseMoney } from '../ui';
 import { todayIso } from '../appDate';
 
 const today = todayIso;
@@ -240,7 +240,7 @@ export function TransactionsView({
     setSubcategory(t.subcategory ?? '');
     setPersonId(t.personId ?? '');
     setSuggestedFrom(null);
-    setAmount(String(t.amount));
+    setAmount(formatMoney(t.amount));
     setInstallments(t.installments);
     setOccurredOn(t.occurredOn);
     setNotes(t.notes ?? '');
@@ -255,7 +255,7 @@ export function TransactionsView({
     setType('Transfer');
     setAccountId(t.fromAccountId);
     setToAccountId(t.toAccountId);
-    setAmount(String(t.amount));
+    setAmount(formatMoney(t.amount));
     setOccurredOn(t.occurredOn);
     setDescription(t.description ?? '');
     setNotes(t.notes ?? '');
@@ -283,7 +283,7 @@ export function TransactionsView({
       creditCardId: requiresCard && creditCardId ? creditCardId : undefined,
       description,
       category,
-      amount: Number(amount),
+      amount: parseMoney(amount),
       occurredOn,
       installments: canSplit ? installments : undefined,
       notes: notes.trim() || undefined,
@@ -369,7 +369,7 @@ export function TransactionsView({
    * so deixa o formulario sem o aviso.
    */
   useEffect(() => {
-    const value = Number(amount);
+    const value = parseMoney(amount);
     const account = accounts.find((a) => a.id === accountId);
     if (type !== 'Expense' || !category.trim() || !(value > 0) || !occurredOn || !account) {
       setBudgetImpacts([]);
@@ -403,7 +403,7 @@ export function TransactionsView({
     const input = {
       fromAccountId: accountId,
       toAccountId,
-      amount: Number(amount),
+      amount: parseMoney(amount),
       occurredOn,
       description: description.trim() || undefined,
       notes: notes.trim() || undefined,
@@ -679,15 +679,7 @@ export function TransactionsView({
                   ))}
               </SelectField>
             )}
-            <Field
-              dataCy="tx-amount"
-              label="Valor"
-              type="number"
-              value={amount}
-              onChange={setAmount}
-              required
-              slotProps={{ htmlInput: { step: '0.01' } }}
-            />
+            <MoneyField dataCy="tx-amount" label="Valor" value={amount} onChange={setAmount} required positive />
             {!isTransfer && canSplit && (
               <SelectField
                 dataCy="tx-installments"

@@ -41,7 +41,7 @@ describe('Recorrencias', () => {
 
     // A primeira ocorrencia ja passou: esta "a lancar". Lancada com o valor real, sai da lista.
     cy.contains('[data-cy=rec-due-row]', gym).find('[data-cy=rec-due-launch]').click();
-    cy.get('[data-cy=rec-launch-amount]').should('have.value', '120');
+    cy.get('[data-cy=rec-launch-amount]').should('have.value', '120,00');
     cy.get('[data-cy=rec-launch-date]').should('have.value', iso(started));
     cy.get('[data-cy=rec-launch-amount]').clear().type('125.5');
     cy.get('[data-cy=rec-launch-save]').click();
