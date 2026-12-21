@@ -1,13 +1,24 @@
 name: E2E
 
 # Cypress contra o stack completo, so sob demanda (Actions > E2E > Run workflow) ate o produto ser validado. Sobe o
-# docker compose do budgetplus.api (ref escolhida) com a imagem da SPA construida deste commit.
+# docker compose do budgetplus.api (ref escolhida) com a imagem da SPA construida deste commit. O provedor, o servico
+# de contas e o front dele vem da versao fixada no compose, ou de uma branch, tag ou commit do repositorio deles,
+# construidos aqui: assim uma mudanca neles passa pelo E2E antes de virar versao publicada.
 on:
   workflow_dispatch:
     inputs:
       api_ref:
         description: Branch, tag ou commit do budgetplus.api
         default: main
+      auth_ref:
+        description: Branch, tag ou commit do lrf.auth.api (vazio = a versao fixada no compose)
+        default: ''
+      account_api_ref:
+        description: Branch, tag ou commit do budgetplus.account.api (vazio = a versao fixada no compose)
+        default: ''
+      account_web_ref:
+        description: Branch, tag ou commit do budgetplus.account.web (vazio = a versao fixada no compose)
+        default: ''
 
 concurrency:
   group: e2e-${{ github.ref }}
@@ -32,6 +43,36 @@ jobs:
       - name: Imagem da SPA deste commit
         run: docker build -t budgetplus.web:e2e .
 
+      # Cada ref informada vira uma imagem local e entra num override do compose (docker-compose.e2e.yml), sem mudar o
+      # compose do budgetplus.api. O COMPOSE_FILE faz os passos seguintes (subir, logs, derrubar) usarem o override.
+      - name: Imagens do provedor e do servico de contas (refs informadas)
+        env:
+          OWNER: ${{ github.repository_owner }}
+          AUTH_REF: ${{ inputs.auth_ref }}
+          ACCOUNT_API_REF: ${{ inputs.account_api_ref }}
+          ACCOUNT_WEB_REF: ${{ inputs.account_web_ref }}
+        run: |
+          set -euo pipefail
+          override=api/docker-compose.e2e.yml
+          echo "services:" > "$override"
+          used=0
+          sibling() { # servico do compose, repositorio, ref
+            [ -n "$3" ] || { echo "$1: versao fixada no compose" >> "$GITHUB_STEP_SUMMARY"; return 0; }
+            git clone --quiet "https://github.com/$OWNER/$2.git" "siblings/$2"
+            git -C "siblings/$2" checkout --quiet "$3"
+            docker build -t "$2:e2e" "siblings/$2"
+            printf '  %s:\n    image: %s:e2e\n' "$1" "$2" >> "$override"
+            echo "$1: $2 em $3 ($(git -C "siblings/$2" rev-parse --short HEAD))" >> "$GITHUB_STEP_SUMMARY"
+            used=1
+          }
+          sibling identity lrf.auth.api "$AUTH_REF"
+          sibling account budgetplus.account.api "$ACCOUNT_API_REF"
+          sibling account-web budgetplus.account.web "$ACCOUNT_WEB_REF"
+          if [ "$used" = 1 ]; then
+            echo "COMPOSE_FILE=docker-compose.yml:docker-compose.e2e.yml" >> "$GITHUB_ENV"
+            cat "$override"
+          fi
+
       - name: Subir o stack
         working-directory: api
         env:
@@ -55,6 +96,12 @@ jobs:
           wait_for gateway      http://localhost:8080/health/ready
           wait_for web          http://localhost:5173
           wait_for minha-conta  http://localhost:5173/conta/perfil
+
+      # O mesmo Node do CI e do build (26): o Cypress instala as dependencias com ele.
+      - name: Node 26
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26'
 
       - name: Cypress run
         uses: cypress-io/github-action@v7
