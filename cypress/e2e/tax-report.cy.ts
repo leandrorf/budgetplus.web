@@ -58,10 +58,14 @@ describe('Imposto de renda (PF)', () => {
     cy.get('[data-cy=tax-mapping-kind]').should('have.value', 'Payment');
     cy.get('[data-cy=tax-mapping-code]').should('have.value', '26');
     cy.get('[data-cy=tax-mapping-party-name]').type(beneficiary);
+    // DT-1: o CPF/CNPJ do beneficiario tem a mascara pelo tamanho; a API recebe so os digitos.
+    cy.get('[data-cy=tax-mapping-party-tax-id]').type('11222333000181').should('have.value', '11.222.333/0001-81');
+    cy.intercept('POST', '**/api/reports/tax/mappings').as('mapping');
     cy.get('[data-cy=tax-mapping-save]').click();
+    cy.wait('@mapping').its('request.body.partyTaxId').should('eq', '11222333000181');
 
     unmapped().should('not.exist');
-    cy.contains('[data-cy=tax-payment-row]', beneficiary).should('have.attr', 'data-code', '26')
+    cy.contains('[data-cy=tax-payment-row]', beneficiary).should('contain', '11.222.333/0001-81').and('have.attr', 'data-code', '26')
       .find('[data-cy=tax-payment-total]').invoke('text').then((text) => {
         expect(text.replace(/\s/g, ' ')).to.contain('R$ 300,00');
       });

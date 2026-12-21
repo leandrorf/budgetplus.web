@@ -18,7 +18,7 @@ import {
   type TaxPaymentCode,
   type TaxReport,
 } from '../api/tax';
-import { Field, Notice, SelectField, TableBox, TextAction } from '../ui';
+import { Field, Notice, SelectField, TableBox, TaxIdField, TextAction, taxIdDigits, taxIdLabel } from '../ui';
 import { todayIso } from '../appDate';
 
 const money = (value: number, currency = 'BRL') => value.toLocaleString('pt-BR', { style: 'currency', currency });
@@ -26,13 +26,6 @@ const money = (value: number, currency = 'BRL') => value.toLocaleString('pt-BR',
 const dateLabel = (iso: string) => iso.split('-').reverse().join('/');
 
 /** CPF ou CNPJ com pontuação. */
-function taxIdLabel(digits: string | null): string {
-  if (!digits) return '';
-  if (digits.length === 14) return `${digits.slice(0, 2)}.${digits.slice(2, 5)}.${digits.slice(5, 8)}/${digits.slice(8, 12)}-${digits.slice(12)}`;
-  if (digits.length === 11) return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6, 9)}-${digits.slice(9)}`;
-  return digits;
-}
-
 function messageOf(err: unknown): string {
   if (err instanceof ApiError) return TAX_ERRORS[err.code] ?? err.message;
   return err instanceof Error ? err.message : 'Erro inesperado.';
@@ -114,7 +107,12 @@ export function TaxView() {
     e.preventDefault();
     if (!editing) return;
     setFormError(null);
-    const input = { ...editing.input, code: editing.input.kind === 'Payment' ? editing.input.code : null };
+    const input = {
+      ...editing.input,
+      code: editing.input.kind === 'Payment' ? editing.input.code : null,
+      // DT-1: o campo mostra a máscara; a API recebe só os dígitos.
+      partyTaxId: taxIdDigits(editing.input.partyTaxId ?? '') || null,
+    };
     try {
       if (editing.id) await taxApi.updateMapping(editing.id, input);
       else await taxApi.createMapping(input);
@@ -193,12 +191,11 @@ export function TaxView() {
             onChange={(v) => setEditing({ ...editing, input: { ...editing.input, partyName: v || null } })}
             slotProps={{ htmlInput: { maxLength: 120 } }}
           />
-          <Field
+          <TaxIdField
             dataCy="tax-mapping-party-tax-id"
             label="CPF/CNPJ (opcional)"
             value={editing.input.partyTaxId ?? ''}
             onChange={(v) => setEditing({ ...editing, input: { ...editing.input, partyTaxId: v || null } })}
-            slotProps={{ htmlInput: { maxLength: 18, inputMode: 'numeric' } }}
           />
         </>
       )}
