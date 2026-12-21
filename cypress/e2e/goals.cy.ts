@@ -11,6 +11,32 @@ describe('Metas', () => {
     cy.get('[data-cy=tab-goals]').click();
   });
 
+  it('aceita so percentual inteiro de 1 a 100 na meta pelo percentual', () => {
+    // ADR-0013, decisao 3. Antes, 12,5 ia para a API e voltava um erro generico. O teste seguinte volta a meta PF
+    // para "guardar 1.000", entao esta mudanca nao fica para as outras specs.
+    const pf = () => cy.get('[data-cy=goal-scope-personal]');
+    const value = () => pf().find('[data-cy=goal-value]');
+    pf().find('[data-cy=goal-edit-open]').click();
+    pf().find('[data-cy=goal-kind]').select('SavePercent');
+
+    // 12,5 e 101 nao passam da validacao do campo: o formulario continua aberto e nada e salvo.
+    value().clear().type('12.5');
+    value().should(($input) => expect(($input[0] as HTMLInputElement).validity.stepMismatch).to.equal(true));
+    pf().find('[data-cy=goal-save]').click();
+    pf().find('[data-cy=goal-form]').should('exist');
+    value().clear().type('101');
+    value().should(($input) => expect(($input[0] as HTMLInputElement).validity.rangeOverflow).to.equal(true));
+    pf().find('[data-cy=goal-save]').click();
+    pf().find('[data-cy=goal-form]').should('exist');
+    cy.get('[data-cy=goal-notice]').should('not.exist');
+
+    value().clear().type('20');
+    pf().find('[data-cy=goal-save]').click();
+    cy.get('[data-cy=goal-notice]').should('contain', 'Meta PF').and('contain', 'Guardar 20% das entradas');
+    pf().find('[data-cy=goal-kind-label]').should('contain', 'Guardar 20% das entradas');
+    pf().find('[data-cy=goal-error]').should('not.exist');
+  });
+
   it('define a meta do mes e acompanha um objetivo com aportes', () => {
     const stamp = Date.now();
     const name = `Viagem ${stamp}`;

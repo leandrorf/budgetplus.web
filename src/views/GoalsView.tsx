@@ -337,6 +337,11 @@ function MonthlyScope(props: {
         onChanged(`Meta ${short} encerrada a partir de ${monthLabel(fromMonth)}.`);
       } else {
         const number = parseAmount(value);
+        // ADR-0013, decisão 3: o percentual é inteiro de 1 a 100; a API recusa outro valor sem mensagem útil.
+        if (kind === 'SavePercent' && !(Number.isInteger(number) && number >= 1 && number <= 100)) {
+          setError('O percentual é um número inteiro de 1 a 100.');
+          return;
+        }
         await goalsApi.setMonthly(status.scope, {
           kind,
           amount: kind === 'SavePercent' ? null : number,
@@ -422,18 +427,29 @@ function MonthlyScope(props: {
                 dataCy="goal-kind"
                 label="Forma da meta"
                 value={kind}
-                onChange={(v) => setKind(v as MonthlyGoalKind)}
+                onChange={(v) => {
+                  const next = v as MonthlyGoalKind;
+                  // Percentual e valor em reais não se convertem: trocar entre eles limpa o campo.
+                  if ((next === 'SavePercent') !== (kind === 'SavePercent')) setValue('');
+                  setKind(next);
+                }}
                 options={KINDS.map((k) => ({ value: k.kind, label: k.label }))}
               />
-              <MoneyField
-                dataCy="goal-value"
-                label={kind === 'SavePercent' ? 'Percentual das entradas' : 'Valor'}
-                placeholder={kind === 'SavePercent' ? '% das entradas' : 'Valor (R$)'}
-                value={value}
-                onChange={setValue}
-                required
-                autoFocus
-              />
+              {kind === 'SavePercent' ? (
+                <Field
+                  dataCy="goal-value"
+                  label="Percentual das entradas"
+                  placeholder="% das entradas (1 a 100)"
+                  type="number"
+                  value={value}
+                  onChange={setValue}
+                  required
+                  autoFocus
+                  slotProps={{ htmlInput: { min: '1', max: '100', step: '1' } }}
+                />
+              ) : (
+                <MoneyField dataCy="goal-value" label="Valor" placeholder="Valor (R$)" value={value} onChange={setValue} required autoFocus />
+              )}
             </>
           )}
           <MonthField
