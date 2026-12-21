@@ -18,7 +18,7 @@ import {
   type TaxPaymentCode,
   type TaxReport,
 } from '../api/tax';
-import { Field, Notice, SelectField, TableBox, TaxIdField, TextAction, taxIdDigits, taxIdLabel } from '../ui';
+import { Field, Notice, SelectField, TableBox, TaxIdField, TextAction, taxIdLabel, taxIdValue } from '../ui';
 import { todayIso } from '../appDate';
 
 const money = (value: number, currency = 'BRL') => value.toLocaleString('pt-BR', { style: 'currency', currency });
@@ -57,7 +57,13 @@ export function TaxView() {
   const [loading, setLoading] = useState(true);
   const [downloading, setDownloading] = useState(false);
   // Associação aberta: a de uma categoria sem associação (nova) ou uma existente (edição).
-  const [editing, setEditing] = useState<{ id: string | null; isIncome: boolean; input: TaxMappingInput } | null>(null);
+  // `savedTaxId`: o documento já gravado na associação, que vale como está (DT-3).
+  const [editing, setEditing] = useState<{
+    id: string | null;
+    isIncome: boolean;
+    savedTaxId?: string | null;
+    input: TaxMappingInput;
+  } | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -99,6 +105,7 @@ export function TaxView() {
     setEditing({
       id: m.id,
       isIncome: m.kind !== 'Payment' && m.kind !== 'Ignore',
+      savedTaxId: m.partyTaxId,
       input: { category: m.category, kind: m.kind, code: m.code, partyName: m.partyName, partyTaxId: m.partyTaxId },
     });
   }
@@ -110,8 +117,8 @@ export function TaxView() {
     const input = {
       ...editing.input,
       code: editing.input.kind === 'Payment' ? editing.input.code : null,
-      // DT-1: o campo mostra a máscara; a API recebe só os dígitos.
-      partyTaxId: taxIdDigits(editing.input.partyTaxId ?? '') || null,
+      // DT-1 e DT-3: o campo mostra a máscara; a API recebe o documento sem ela (o CNPJ pode ter letras).
+      partyTaxId: taxIdValue(editing.input.partyTaxId ?? '') || null,
     };
     try {
       if (editing.id) await taxApi.updateMapping(editing.id, input);
@@ -194,6 +201,7 @@ export function TaxView() {
           <TaxIdField
             dataCy="tax-mapping-party-tax-id"
             label="CPF/CNPJ (opcional)"
+            saved={editing.savedTaxId}
             value={editing.input.partyTaxId ?? ''}
             onChange={(v) => setEditing({ ...editing, input: { ...editing.input, partyTaxId: v || null } })}
           />

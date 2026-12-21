@@ -15,14 +15,20 @@ describe('Minha conta em /conta/', () => {
       cy.get('[data-cy=profile-form]').should('be.visible');
       cy.get('[data-cy=tab-profile]').should('have.attr', 'aria-selected', 'true');
 
+      // DT-3: o campo confere o digito verificador; o formulario nao envia (a API tambem recusa).
+      cy.intercept('PUT', '**/api/profile/me').as('saveProfile');
       cy.get('[data-cy=profile-full-name]').clear().type(`Pessoa E2E ${stamp}`);
-      cy.get('[data-cy=profile-cpf]').clear().type('529.982.247-24');
+      cy.get('[data-cy=profile-cpf]').clear().type('529.982.247-24').should(($input) => {
+        expect(($input[0] as HTMLInputElement).validationMessage).to.equal('CPF com dígito verificador errado: confira o número.');
+      });
       cy.get('[data-cy=profile-save]').click();
-      cy.get('[data-cy=profile-error]').should('contain', 'CPF');
+      cy.get('[data-cy=profile-saved]').should('not.exist');
 
       cy.get('[data-cy=profile-cpf]').clear().type('52998224725');
       cy.get('[data-cy=profile-currency]').select('BRL');
       cy.get('[data-cy=profile-save]').click();
+      // O primeiro pedido que sai ja e o do CPF certo: o do CPF errado nao saiu.
+      cy.wait('@saveProfile').its('request.body.cpf').should('eq', '52998224725');
       cy.get('[data-cy=profile-saved]').should('be.visible');
       cy.get('[data-cy=profile-cpf]').should('have.value', '529.982.247-25');
 
