@@ -45,6 +45,12 @@ O CI (`ci.yml`) roda os dois typechecks, o build, o `npm audit --audit-level=hig
   no mesmo domínio e com o mesmo login. Aqui, as abas Contas e Cartões e o botão Perfil são links para lá
   (`src/accountApp.ts`); dado de outro serviço (saldo do dia no Resumo, limite disponível e faturas na aba Faturas)
   fica aqui. Não mude a chave dos tokens no `sessionStorage` (`expense.tokens`) sem mudar lá.
+- **Arquivos copiados no `budgetplus.account.web`** (DT-7, ADR-0040 do `budgetplus.api`): os componentes `Actions`,
+  `Field`, `Notice`, `RowForm`, `ScopeSelect`, `Section` e `ThemeToggle` e as máscaras `money.ts` e `taxId.ts` de
+  `src/ui/`; o `theme.ts`, o `colorMode.tsx`, o `appVersion.ts` e o `src/api/client.ts`; o login (`src/auth/oauth.ts`
+  e `src/auth/pkce.ts`). A lista que vale é a de lá (`build/web-copies.txt`). Uma mudança neles nasce aqui; depois do
+  merge, um PR lá traz a cópia (`node build/check-web-copies.mjs --fix`). O CI de lá reprova enquanto a cópia não
+  chega. Arquivo novo que os dois apps vão usar entra na lista.
 - **Cypress:** atributos `data-cy` nos elementos que os testes usam; não os renomeie sem ajustar as specs. As specs
   também passam por `/conta/` (o E2E exige o `edge` do stack) e voltam com `cy.backToApp()`.
 
