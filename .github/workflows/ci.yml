@@ -58,7 +58,10 @@ jobs:
             budgetplus.web:ci
           for i in $(seq 1 30); do curl -fsS -o /dev/null http://localhost:8088/ && break; sleep 1; done
           asset=$(docker exec web-ci sh -c 'ls /usr/share/nginx/html/assets | head -1')
-          for path in / /callback /config.js "/assets/$asset" /assets/nao-existe.js; do
+          # DT-6: o endereco de uma secao devolve o index.html, com os mesmos cabecalhos.
+          curl -fsS http://localhost:8088/faturas | grep -q 'src="/assets/' \
+            || { echo "::error::/faturas nao devolveu o index.html"; exit 1; }
+          for path in / /callback /faturas /config.js "/assets/$asset" /assets/nao-existe.js; do
             headers=$(curl -sS -D - -o /dev/null "http://localhost:8088$path" | tr -d '\r')
             echo "$headers" | grep -qi "^content-security-policy: .*connect-src 'self' https://auth.example.test https://app.example.test;" \
               || { echo "::error::$path sem a CSP esperada"; echo "$headers"; exit 1; }

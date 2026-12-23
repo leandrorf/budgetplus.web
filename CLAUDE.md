@@ -41,6 +41,10 @@ O CI (`ci.yml`) roda os dois typechecks, o build, o `npm audit --audit-level=hig
   script, API) precisa entrar na CSP. O `npm run dev` e o Cypress não aplicam a CSP: o CI confere os cabeçalhos da
   imagem.
 - **Guia de uso** (ADR-0002): textos em `src/onboarding/helpContent.ts`.
+- **Endereço por seção** (DT-6, ADR-0040 do `budgetplus.api`): cada seção tem um caminho em `src/routes.ts` (o Resumo
+  é a raiz). Trocar de seção faz `history.pushState`; o voltar e o avançar chegam pelo `popstate`; o login volta para
+  a seção de onde saiu. Sem biblioteca de rotas. Caminho novo não pode colidir com `/api` e `/conta` (o edge e o
+  Ingress mandam para outro lugar) nem com `/callback`, `/confirm-email` e `/account-deleted` (tratados na subida).
 - **Minha conta** (ADR-0004): Perfil e o cadastro de contas e cartões ficam no `budgetplus.account.web`, em `/conta/`
   no mesmo domínio e com o mesmo login. Aqui, as abas Contas e Cartões e o botão Perfil são links para lá
   (`src/accountApp.ts`); dado de outro serviço (saldo do dia no Resumo, limite disponível e faturas na aba Faturas)
