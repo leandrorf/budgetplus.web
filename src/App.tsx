@@ -37,9 +37,12 @@ import { guideStore } from './onboarding/guideStorage';
 import { PageHelp } from './onboarding/PageHelp';
 import { APP_NAME, APP_VERSION } from './appVersion';
 import { ACCOUNT_APP } from './accountApp';
+import { pathOf, sectionFromPath, type Section } from './routes';
 
 /** NTF-8: token do link de confirmação do e-mail, guardado até o login terminar. */
 const PENDING_EMAIL_TOKEN = 'expense.pendingEmailToken';
+/** DT-6: a seção que estava aberta quando o login começou, para a volta do provedor abrir a mesma. */
+const RETURN_PATH = 'expense.returnPath';
 import type { Transaction } from './api/types';
 import { SummaryView } from './views/SummaryView';
 
@@ -59,20 +62,8 @@ const TransactionsView = lazy(() => import('./views/TransactionsView').then((m) 
 
 /** BETA-6: `erasing` e `erase-failed` no meio da exclusao da conta; `deleted` na volta do provedor. */
 type Status = 'loading' | 'anonymous' | 'authenticated' | 'error' | 'erasing' | 'erase-failed' | 'deleted';
-type Tab =
-  | 'summary'
-  | 'forecast'
-  | 'budgets'
-  | 'goals'
-  | 'invoices'
-  | 'transactions'
-  | 'recurrences'
-  | 'import'
-  | 'categories'
-  | 'accounting'
-  | 'tax'
-  // BETA-6: tela fora da barra, aberta pelo botão "Excluir conta".
-  | 'delete-account';
+/** DT-6: cada seção tem um endereço (`src/routes.ts`). */
+type Tab = Section;
 
 /**
  * Abas na ordem da barra; o `data-cy` de cada uma é `tab-<valor>`. Contas e Cartões são links para Minha conta
@@ -111,7 +102,8 @@ export function App() {
   const [message, setMessage] = useState<string | null>(null);
   // BETA-6: o login nao era recente o bastante para os servicos (tentar de novo pede o login outra vez).
   const [needsLogin, setNeedsLogin] = useState(false);
-  const [tab, setTab] = useState<Tab>('summary');
+  // DT-6: a seção vem do endereço; um endereço que não é de nenhuma abre o Resumo.
+  const [tab, setTab] = useState<Tab>(() => sectionFromPath(window.location.pathname) ?? 'summary');
   // REC-10: lançamento escolhido em "repetir todo mês", que abre a aba Recorrências preenchida.
   const [repeatFrom, setRepeatFrom] = useState<Transaction | null>(null);
   // NTF-3: fatura que um aviso pediu para abrir na aba Faturas.
@@ -132,7 +124,15 @@ export function App() {
 
   function changeTab(value: Tab) {
     setHelpRequested(false);
+    // DT-6: trocar de seção muda o endereço e entra no histórico do navegador.
+    if (window.location.pathname !== pathOf(value)) window.history.pushState({}, '', pathOf(value));
     setTab(value);
+  }
+
+  /** O login volta para a seção de onde saiu (DT-6). */
+  function login() {
+    if (sectionFromPath(window.location.pathname)) sessionStorage.setItem(RETURN_PATH, window.location.pathname);
+    void beginLogin();
   }
 
   /** O botão Ajuda: abre a ajuda da tela; no Resumo, traz de volta os primeiros passos. */
@@ -165,6 +165,13 @@ export function App() {
 
   useEffect(() => {
     void bootstrap();
+    // DT-6: voltar e avançar do navegador trocam de seção.
+    const onPop = () => {
+      setHelpRequested(false);
+      setTab(sectionFromPath(window.location.pathname) ?? 'summary');
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -186,8 +193,18 @@ export function App() {
       }
 
       if (window.location.pathname === '/callback') {
+        // DT-6: de volta à seção de onde o login saiu; sem ela, o Resumo. Lida antes do await: no StrictMode o
+        // bootstrap roda duas vezes, e a segunda não pode achar a chave já apagada.
+        const back = sessionStorage.getItem(RETURN_PATH);
         await completeLogin();
-        window.history.replaceState({}, '', '/');
+        sessionStorage.removeItem(RETURN_PATH);
+        const target = (back && sectionFromPath(back)) || 'summary';
+        window.history.replaceState({}, '', pathOf(target));
+        setTab(target);
+      } else {
+        // DT-6: o endereço fica o da seção que a tela mostra: sem a barra no fim e, se não for de nenhuma, o do Resumo.
+        const shown = pathOf(sectionFromPath(window.location.pathname) ?? 'summary');
+        if (window.location.pathname !== shown) window.history.replaceState({}, '', shown);
       }
 
       if (isAuthenticated() && isAccountDeletionPending()) {
@@ -318,7 +335,7 @@ export function App() {
             {message}
           </Notice>
         )}
-        <Button data-cy="login" variant="contained" size="large" fullWidth onClick={() => void beginLogin()}>
+        <Button data-cy="login" variant="contained" size="large" fullWidth onClick={login}>
           Entrar com OAuth2 (PKCE)
         </Button>
       </Centered>
