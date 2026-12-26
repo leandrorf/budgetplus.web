@@ -16,7 +16,7 @@ const TABS = [
   'accounting',
   'tax',
 ];
-// MSV-4: Perfil, Contas e Cartoes ficam em Minha conta (budgetplus.account.web, em /conta/).
+// MSV-4: Perfil, Contas e Cartoes ficam em Minha conta (lrf.budgetplus.account.web, em /conta/).
 const ACCOUNT_PAGES = ['/conta/perfil', '/conta/contas', '/conta/cartoes'];
 
 /** Lista cada violacao no terminal (regra, impacto e os elementos), para o CI mostrar o motivo. */

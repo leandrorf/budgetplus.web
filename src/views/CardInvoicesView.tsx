@@ -18,7 +18,7 @@ import { Notice, TableBox } from '../ui';
 
 /**
  * Aba Faturas (MSV-4): os cartões com o limite disponível e as faturas de cada um. O cadastro dos cartões fica em
- * Minha conta (/conta/cartoes, no budgetplus.account.web).
+ * Minha conta (/conta/cartoes, no lrf.budgetplus.account.web).
  *
  * `openInvoice` (NTF-3): fatura que um aviso pediu para abrir; a aba vai direto para ela depois de carregar os cartões.
  */

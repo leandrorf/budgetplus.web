@@ -1,6 +1,6 @@
 import { appToday } from '../support/appDate';
 
-// BETA-6.7 (ADR-0031 do budgetplus.api): uma pessoa nova, com dados, exclui a conta pela tela. Ela entra de novo no
+// BETA-6.7 (ADR-0031 do lrf.budgetplus.api): uma pessoa nova, com dados, exclui a conta pela tela. Ela entra de novo no
 // provedor (prompt=login), a SPA apaga os dados no transactions e no accounts, o provedor apaga o login e volta para
 // /account-deleted. Depois ela nao entra mais, os dados nao estao mais la e o e-mail de conta excluida chega no Mailpit.
 // Usa uma pessoa propria (cadastro aberto no compose local): o demo e compartilhado pelas specs.

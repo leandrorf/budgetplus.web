@@ -1,4 +1,4 @@
-// Configuracao da SPA em tempo de execucao (ADR-0001 do budgetplus.web): a mesma imagem serve o ambiente local, o CI e
+// Configuracao da SPA em tempo de execucao (ADR-0001 do lrf.budgetplus.web): a mesma imagem serve o ambiente local, o CI e
 // a producao. O container gera /config.js ao subir (docker/40-runtime-config.sh), a partir das variaveis APP_*, e o
 // index.html o carrega antes do app. Em `npm run dev` o /config.js e o de public/ (vazio) e valem as VITE_* do .env;
 // sem nenhum dos dois, os padroes do stack local.

@@ -55,7 +55,7 @@ describe('Campo de dinheiro', () => {
     cy.get('[data-cy=budget-change-amount]').should('have.value', '2.500,50');
   });
 
-  // Em /conta/ (budgetplus.account.web), o mesmo campo: o saldo da conta aceita negativo, o limite do cartao nao.
+  // Em /conta/ (lrf.budgetplus.account.web), o mesmo campo: o saldo da conta aceita negativo, o limite do cartao nao.
   it('em Minha conta, o saldo negativo e o limite do cartao voltam formatados', () => {
     const stamp = Date.now();
     const [account, card] = [`E2E Mascara ${stamp}`, `E2E Mascara Cartao ${stamp}`];

@@ -1,5 +1,5 @@
-// BETA-9 (budgetplus.api): o cartao de debito sai direto da conta, sem fatura. O catalogo de meios de pagamento
-// (budgetplus.account.api 1.3.1) nao pede cartao para ele, entao a tela nao mostra o seletor de cartao de credito,
+// BETA-9 (lrf.budgetplus.api): o cartao de debito sai direto da conta, sem fatura. O catalogo de meios de pagamento
+// (lrf.budgetplus.account.api 1.3.1) nao pede cartao para ele, entao a tela nao mostra o seletor de cartao de credito,
 // e o transactions aceita o lancamento e a recorrencia. Antes, a tela exigia um cartao de credito e o transactions
 // recusava com 400 transaction.card_not_allowed; a importacao de extrato tirava o debito da lista de meios.
 describe('Cartao de debito', () => {

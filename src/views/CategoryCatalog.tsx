@@ -21,7 +21,7 @@ function messageOf(err: unknown): string {
 const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, 'pt-BR', { sensitivity: 'base' });
 
 /**
- * CAD-8 (ADR-0030 do budgetplus.api): o cadastro de categorias (com uma camada de subcategorias) e de pessoas
+ * CAD-8 (ADR-0030 do lrf.budgetplus.api): o cadastro de categorias (com uma camada de subcategorias) e de pessoas
  * ("para quem"). Arquivar tira da lista de escolha sem mexer nos lançamentos. Renomear uma categoria de topo segue
  * pelo "renomear / juntar" de Categorias em uso, que também ajusta orçamentos e regras.
  */

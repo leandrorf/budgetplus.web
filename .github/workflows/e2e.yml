@@ -1,23 +1,23 @@
 name: E2E
 
 # Cypress contra o stack completo, so sob demanda (Actions > E2E > Run workflow) ate o produto ser validado. Sobe o
-# docker compose do budgetplus.api (ref escolhida) com a imagem da SPA construida deste commit. O provedor, o servico
+# docker compose do lrf.budgetplus.api (ref escolhida) com a imagem da SPA construida deste commit. O provedor, o servico
 # de contas e o front dele vem da versao fixada no compose, ou de uma branch, tag ou commit do repositorio deles,
 # construidos aqui: assim uma mudanca neles passa pelo E2E antes de virar versao publicada.
 on:
   workflow_dispatch:
     inputs:
       api_ref:
-        description: Branch, tag ou commit do budgetplus.api
+        description: Branch, tag ou commit do lrf.budgetplus.api
         default: main
       auth_ref:
         description: Branch, tag ou commit do lrf.auth.api (vazio = a versao fixada no compose)
         default: ''
       account_api_ref:
-        description: Branch, tag ou commit do budgetplus.account.api (vazio = a versao fixada no compose)
+        description: Branch, tag ou commit do lrf.budgetplus.account.api (vazio = a versao fixada no compose)
         default: ''
       account_web_ref:
-        description: Branch, tag ou commit do budgetplus.account.web (vazio = a versao fixada no compose)
+        description: Branch, tag ou commit do lrf.budgetplus.account.web (vazio = a versao fixada no compose)
         default: ''
 
 concurrency:
@@ -36,15 +36,15 @@ jobs:
       - name: Checkout (api)
         uses: actions/checkout@v7
         with:
-          repository: ${{ github.repository_owner }}/budgetplus.api
+          repository: ${{ github.repository_owner }}/lrf.budgetplus.api
           ref: ${{ inputs.api_ref }}
           path: api
 
       - name: Imagem da SPA deste commit
-        run: docker build -t budgetplus.web:e2e .
+        run: docker build -t lrf.budgetplus.web:e2e .
 
       # Cada ref informada vira uma imagem local e entra num override do compose (docker-compose.e2e.yml), sem mudar o
-      # compose do budgetplus.api. O COMPOSE_FILE faz os passos seguintes (subir, logs, derrubar) usarem o override.
+      # compose do lrf.budgetplus.api. O COMPOSE_FILE faz os passos seguintes (subir, logs, derrubar) usarem o override.
       - name: Imagens do provedor e do servico de contas (refs informadas)
         env:
           OWNER: ${{ github.repository_owner }}
@@ -66,8 +66,8 @@ jobs:
             used=1
           }
           sibling identity lrf.auth.api "$AUTH_REF"
-          sibling account budgetplus.account.api "$ACCOUNT_API_REF"
-          sibling account-web budgetplus.account.web "$ACCOUNT_WEB_REF"
+          sibling account lrf.budgetplus.account.api "$ACCOUNT_API_REF"
+          sibling account-web lrf.budgetplus.account.web "$ACCOUNT_WEB_REF"
           if [ "$used" = 1 ]; then
             echo "COMPOSE_FILE=docker-compose.yml:docker-compose.e2e.yml" >> "$GITHUB_ENV"
             cat "$override"
@@ -76,7 +76,7 @@ jobs:
       - name: Subir o stack
         working-directory: api
         env:
-          BUDGETPLUS_WEB_IMAGE: budgetplus.web:e2e
+          BUDGETPLUS_WEB_IMAGE: lrf.budgetplus.web:e2e
         run: docker compose up -d --build
 
       - name: Aguardar os servicos ficarem prontos

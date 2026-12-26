@@ -1,4 +1,4 @@
-// DT-6 (ADR-0040 do budgetplus.api): cada seção tem o seu endereço, como as abas do budgetplus.account.web. Recarregar
+// DT-6 (ADR-0040 do lrf.budgetplus.api): cada seção tem o seu endereço, como as abas do lrf.budgetplus.account.web. Recarregar
 // abre a mesma seção, o voltar e o avançar do navegador trocam de seção e dá para mandar o link de uma delas. Sem
 // biblioteca: o App faz `history.pushState` ao trocar de seção e ouve o `popstate`.
 //

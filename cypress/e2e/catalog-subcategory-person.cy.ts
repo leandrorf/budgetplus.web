@@ -1,4 +1,4 @@
-// CAD-9 (ADR-0030 do budgetplus.api): cadastra categoria, subcategoria e pessoa na aba Categorias, lanca um gasto
+// CAD-9 (ADR-0030 do lrf.budgetplus.api): cadastra categoria, subcategoria e pessoa na aba Categorias, lanca um gasto
 // com as tres e confere no Resumo a subcategoria embaixo da categoria, o bloco "Por pessoa" e o filtro por pessoa.
 describe('Cadastro de categorias, subcategoria e para quem', () => {
   const stamp = Date.now();

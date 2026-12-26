@@ -1,4 +1,4 @@
-// DT-6 (ADR-0040 do budgetplus.api): cada secao tem o seu endereco. Trocar de aba muda o endereco, recarregar abre a
+// DT-6 (ADR-0040 do lrf.budgetplus.api): cada secao tem o seu endereco. Trocar de aba muda o endereco, recarregar abre a
 // mesma secao, o voltar e o avancar do navegador trocam de secao, o endereco abre a secao direto e um endereco
 // desconhecido cai no Resumo. As passagens entre secoes (aqui, as de Excluir conta) tambem mudam o endereco.
 describe('Endereco por secao', () => {

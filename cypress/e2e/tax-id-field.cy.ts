@@ -1,5 +1,5 @@
 // DT-1: CPF e CNPJ com a mascara enquanto digita (000.000.000-00 e 00.000.000/0000-00), em Minha conta (/conta/,
-// budgetplus.account.web). A mascara segue o escopo da conta, colar aceita o numero com ou sem pontuacao, apagar a
+// lrf.budgetplus.account.web). A mascara segue o escopo da conta, colar aceita o numero com ou sem pontuacao, apagar a
 // pontuacao apaga o digito antes dela, e a API recebe so os digitos (a lista mostra formatado).
 // DT-3: o CNPJ aceita letras nas 12 primeiras posicoes (em maiusculas) e o campo confere os digitos verificadores.
 describe('Campo de CPF e CNPJ', () => {
