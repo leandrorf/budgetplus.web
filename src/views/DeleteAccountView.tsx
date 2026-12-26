@@ -9,7 +9,7 @@ import { Notice, Section } from '../ui';
 import { startAccountDeletion } from '../auth/accountDeletion';
 
 /**
- * BETA-6.7 (ADR-0031 do budgetplus.api): o que some, que e na hora e sem volta, quanto tempo os backups guardam, as
+ * BETA-6.7 (ADR-0031 do lrf.budgetplus.api): o que some, que e na hora e sem volta, quanto tempo os backups guardam, as
  * exportacoes antes de sair e o pedido de entrar de novo para confirmar.
  */
 export function DeleteAccountView({

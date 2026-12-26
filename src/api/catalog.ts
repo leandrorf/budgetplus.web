@@ -1,6 +1,6 @@
 import { apiFetch } from './client';
 
-// CAD (ADR-0030 do budgetplus.api): cadastro de categorias, subcategorias e pessoas ("para quem").
+// CAD (ADR-0030 do lrf.budgetplus.api): cadastro de categorias, subcategorias e pessoas ("para quem").
 
 export interface CatalogSubcategory {
   id: string;

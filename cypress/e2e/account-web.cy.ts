@@ -1,4 +1,4 @@
-// MSV-4 (ADR-0035 do budgetplus.api, ADR-0001 do budgetplus.account.web): Perfil, Contas e Cartoes vivem no front do
+// MSV-4 (ADR-0035 do lrf.budgetplus.api, ADR-0001 do lrf.budgetplus.account.web): Perfil, Contas e Cartoes vivem no front do
 // servico de contas, em /conta/ na mesma origem da SPA principal. O login e o mesmo: quem entrou na SPA principal abre
 // /conta/ sem passar pelo provedor; quem abre /conta/ direto entra e volta para a tela que pediu.
 describe('Minha conta em /conta/', () => {
@@ -70,7 +70,7 @@ describe('Minha conta em /conta/', () => {
       cy.get('[data-cy=accounts-table]').should('be.visible');
     });
 
-    // ADR-0004 do budgetplus.account.api: o banco da conta vem do catalogo do Banco Central, pela busca por nome ou
+    // ADR-0004 do lrf.budgetplus.account.api: o banco da conta vem do catalogo do Banco Central, pela busca por nome ou
     // codigo; e opcional e pode ser trocado ou tirado na propria linha.
     it('escolhe o banco da conta pela busca, troca e tira na linha', () => {
       const account = `E2E Banco ${stamp}`;

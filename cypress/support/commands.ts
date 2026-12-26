@@ -33,7 +33,7 @@ Cypress.Commands.add('login', (email: string, password: string) => {
   );
 });
 
-// MSV-4 (ADR-0035 do budgetplus.api): contas e cartoes se cadastram em /conta/ (budgetplus.account.web), aberto
+// MSV-4 (ADR-0035 do lrf.budgetplus.api): contas e cartoes se cadastram em /conta/ (lrf.budgetplus.account.web), aberto
 // pelas abas Contas e Cartoes, que la tem os mesmos data-cy. Depois, a spec volta para a SPA principal por aqui.
 Cypress.Commands.add('backToApp', () => {
   cy.visit('/');

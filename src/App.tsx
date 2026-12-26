@@ -67,7 +67,7 @@ type Tab = Section;
 
 /**
  * Abas na ordem da barra; o `data-cy` de cada uma é `tab-<valor>`. Contas e Cartões são links para Minha conta
- * (MSV-4: o cadastro fica no budgetplus.account.web, em /conta/, que usa os mesmos `data-cy` nas suas abas).
+ * (MSV-4: o cadastro fica no lrf.budgetplus.account.web, em /conta/, que usa os mesmos `data-cy` nas suas abas).
  */
 const TABS: ({ value: Tab; label: string; href?: undefined } | { value: 'accounts' | 'cards'; label: string; href: string })[] = [
   { value: 'summary', label: 'Resumo' },

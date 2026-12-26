@@ -26,7 +26,7 @@ const authConfig: AuthConfig = {
 export const accountSecurityUrl = () => `${authConfig.authority}/account/security`;
 
 /**
- * BETA-6 (ADR-0031 do budgetplus.api): a pagina de exclusao da conta no provedor. Depois de excluir, ele volta para
+ * BETA-6 (ADR-0031 do lrf.budgetplus.api): a pagina de exclusao da conta no provedor. Depois de excluir, ele volta para
  * `path` da SPA, que precisa estar entre os PostLogoutRedirectUris cadastrados do cliente.
  */
 export function accountDeletionUrl(path: string): string {

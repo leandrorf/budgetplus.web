@@ -1,7 +1,7 @@
 {
-  "name": "budgetplus-web",
+  "name": "lrf.budgetplus.web",
   "private": true,
-  "version": "1.8.0",
+  "version": "1.8.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,7 +11,7 @@
     "typecheck:e2e": "tsc -p cypress --noEmit",
     "e2e": "cypress run",
     "e2e:open": "cypress open",
-    "e2e:reset": "node ../budgetplus.api/build/reset-demo-data.mjs --yes",
+    "e2e:reset": "node ../lrf.budgetplus.api/build/reset-demo-data.mjs --yes",
     "e2e:clean": "npm run e2e:reset && cypress run"
   },
   "dependencies": {

@@ -1,6 +1,6 @@
 name: Release
 
-# Cada tag vX.Y.Z publica a imagem ghcr.io/<dono>/budgetplus.web:X.Y.Z. Sem tag "latest": o budgetplus.api fixa a
+# Cada tag vX.Y.Z publica a imagem ghcr.io/<dono>/lrf.budgetplus.web:X.Y.Z. Sem tag "latest": o lrf.budgetplus.api fixa a
 # versao exata no compose (troca de versao por PR, como a do provedor de identidade).
 on:
   push:
@@ -43,7 +43,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v6
         with:
-          images: ghcr.io/${{ github.repository_owner }}/budgetplus.web
+          images: ghcr.io/${{ github.repository_owner }}/lrf.budgetplus.web
           tags: type=semver,pattern={{version}}
           flavor: latest=false
 
